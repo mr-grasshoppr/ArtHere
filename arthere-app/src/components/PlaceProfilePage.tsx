@@ -186,6 +186,33 @@ export function PlaceProfilePage({ place, citySlug, cityDisplayName, focals, pre
         </div>
       )}
 
+      {/* Events — plain upcoming grid, or the upcoming + past carousel when available */}
+      {!(carouselEvents && carouselEvents.length > 0) && events && events.length > 0 && (
+        <section className="bg-[#f7f6f3] mt-10">
+          <div className="max-w-[980px] mx-auto px-5 sm:px-10 pt-4 pb-10">
+            <div className="text-[0.82rem] font-medium uppercase tracking-[0.18em] text-[#555] mb-8">Upcoming happenings</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-8">
+              {events.map(e => (
+                <EventCard key={e.id} event={e} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {carouselEvents && carouselEvents.length > 0 && (
+        <section className="bg-[#f7f6f3] mt-10">
+          <div className="max-w-[980px] mx-auto px-5 sm:px-10 pt-4 pb-10">
+            <div className="text-[0.82rem] font-medium uppercase tracking-[0.18em] text-[#555] mb-8">Happenings</div>
+            <div className="flex flex-col gap-3">
+              {carouselEvents.slice(0, 6).map(e => (
+                <EventCarouselTile key={e.id} event={e} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Artists here — artists with a profile, each with how they confirmed their connection to the place */}
       {artistEntries.length > 0 && (
         <section className="max-w-[980px] mx-auto px-5 sm:px-10 pt-4 pb-10">
@@ -218,33 +245,6 @@ export function PlaceProfilePage({ place, citySlug, cityDisplayName, focals, pre
                   </Link>,
                 ];
               })}
-          </div>
-        </section>
-      )}
-
-      {/* Events — plain upcoming grid, or the upcoming + past carousel when available */}
-      {!(carouselEvents && carouselEvents.length > 0) && events && events.length > 0 && (
-        <section className="bg-[#f7f6f3] mt-10">
-          <div className="max-w-[980px] mx-auto px-5 sm:px-10 pt-4 pb-10">
-            <div className="text-[0.82rem] font-medium uppercase tracking-[0.18em] text-[#555] mb-8">Upcoming happenings</div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-8">
-              {events.map(e => (
-                <EventCard key={e.id} event={e} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {carouselEvents && carouselEvents.length > 0 && (
-        <section className="bg-[#f7f6f3] mt-10">
-          <div className="max-w-[980px] mx-auto px-5 sm:px-10 pt-4 pb-10">
-            <div className="text-[0.82rem] font-medium uppercase tracking-[0.18em] text-[#555] mb-8">Happenings</div>
-            <div className="flex flex-col gap-3">
-              {carouselEvents.slice(0, 6).map(e => (
-                <EventCarouselTile key={e.id} event={e} />
-              ))}
-            </div>
           </div>
         </section>
       )}
