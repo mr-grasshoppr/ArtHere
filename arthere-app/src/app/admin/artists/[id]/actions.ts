@@ -12,6 +12,7 @@ import { buildHireForText, parseMediumList } from "@/lib/artist-options";
 import { registerMediumOptions } from "@/lib/medium-options";
 import { normalizeNeighborhood } from "@/lib/neighborhoods";
 import { normalizeLinkUrl } from "@/lib/social-link";
+import { purgeUnusedGenerated } from "@/lib/generated-images";
 
 // Attaches (or reuses) an owner account for an artist that doesn't have one
 // yet — a profile created bare via "+ New artist" has no userId until an
@@ -323,6 +324,8 @@ export async function deleteImage(artistId: string, imageId: string) {
     const next = await prisma.artworkImage.findFirst({ where: { artistId }, orderBy: { sortOrder: "asc" } });
     await prisma.artist.update({ where: { id: artistId }, data: { heroImageUrl: next?.url ?? null } });
   }
+  // Imported-from-links copies are deleted from storage once nothing uses them.
+  await purgeUnusedGenerated([image.url]);
   await snapshotArtist(artistId, "admin", session.user?.email);
 }
 

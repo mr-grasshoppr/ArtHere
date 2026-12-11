@@ -9,6 +9,11 @@ import { SendInviteButton } from "../SendInviteButton";
 import VisibilityToggle from "../../VisibilityToggle";
 import { getFocals } from "@/lib/image-focus";
 import { getMediumOptions } from "@/lib/medium-options";
+import ShareDraft from "../../../generate/ShareDraft";
+
+// "Generate from links" runs its server action from this page: reading several
+// sites and calling the model takes a while.
+export const maxDuration = 120;
 
 // The one page for viewing AND editing an artist profile — deliberately not
 // split across a read-only detail page and a separate edit page anymore.
@@ -158,6 +163,8 @@ export default async function AdminArtistPage({ params }: { params: Promise<{ id
             </div>
           </div>
 
+          <ShareDraft kind="artist" id={artist.id} pageHref={`/artists/${artist.slug}`} />
+
           {revisions.length > 0 && (
             <div className="bg-white border border-[#e5e5e5] rounded-lg p-5">
               <p className="text-xs text-[#999] mb-3 uppercase tracking-wide">Recent Activity</p>
@@ -182,6 +189,7 @@ export default async function AdminArtistPage({ params }: { params: Promise<{ id
           <div className="bg-white border border-[#e5e5e5] rounded-lg p-5">
             <h2 className="font-medium text-sm text-[#888] uppercase tracking-wide mb-4">Images</h2>
             <AdminImageManager
+              key={artist.artworkImages.length}
               artistId={artist.id}
               initialImages={artist.artworkImages}
               initialBioPhotoUrl={artist.bioPhotoUrl}

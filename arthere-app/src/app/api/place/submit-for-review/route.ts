@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { resend } from "@/lib/resend";
 import { AdminNotificationEmail } from "@/emails/AdminNotificationEmail";
 import { renderEmail } from "@/lib/render-email";
+import { approveGeneratedImages } from "@/lib/generated-images";
 import { placeAccessWhere } from "@/lib/place-access";
 
 // POST — the org owner's deliberate "I'm done, please look at this" signal.
@@ -23,6 +24,8 @@ export async function POST() {
     where: { id: place.id },
     data: { submittedForReviewAt: new Date() },
   });
+  // Submitting accepts any photos imported by "Generate from links": they're kept from here on.
+  await approveGeneratedImages("place", place.id);
 
   waitUntil(
     (async () => {

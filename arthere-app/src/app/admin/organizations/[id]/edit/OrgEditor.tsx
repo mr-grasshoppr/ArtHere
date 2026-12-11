@@ -17,11 +17,16 @@ import type { FramingValue } from "@/components/FramingEditor";
 import { resizeImageForUpload } from "@/lib/client-image-resize";
 import { LINK_TYPE_OPTIONS, PLACE_DESCRIPTION_MAX_CHARS, PLACE_GROUP_HEADINGS } from "@/lib/artist-options";
 import { CharCounter } from "@/components/CharCounter";
+import GenerateFromLinks, { type ApplyReport } from "../../../generate/GenerateFromLinks";
+import type { PlaceDraft } from "@/lib/profile-generator";
+import { isGeneratedUrl } from "@/lib/generated-url";
 
 type Link = { type: string; url: string; label?: string };
 
 type Org = {
   id: string;
+  /** Generated photos the org accepted by submitting — kept, never auto-deleted. */
+  approvedGenerated: string[];
   name: string;
   neighborhood: string;
   description: string;
@@ -145,6 +150,38 @@ export default function OrgEditor({
     setUploading(false);
   }
 
+  // Fills only fields that are still empty with what "Generate from links"
+  // found. Nothing is saved until the admin presses Save.
+  function applyDraft(d: PlaceDraft, images: string[], enteredName: string): ApplyReport {
+    const filled: string[] = [];
+    const kept: string[] = [];
+    const put = (label: string, had: boolean, has: boolean, set: () => void) => {
+      if (!has) return;
+      if (had) kept.push(label);
+      else {
+        set();
+        filled.push(label);
+      }
+    };
+    put("Name", !!name.trim() && name !== "New Organization", !!enteredName, () => setName(enteredName));
+    put("Description", !!description.trim(), !!d.description, () => setDescription(d.description!));
+    put("Quote", !!quote.trim(), !!d.quote, () => { setQuote(d.quote!); setQuoteAttribution(d.quoteAttribution ?? ""); });
+    put("Neighborhood", neighborhoods.length > 0, !!d.neighborhood, () => setNeighborhoods(parseNeighborhoodList(d.neighborhood)));
+    put("Address", locations.some((l) => l.streetAddress.trim()), d.locations.length > 0, () => setLocations(d.locations));
+    const have = new Set(links.map((l) => l.url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/+$/, "").toLowerCase()));
+    const fresh = d.links.filter((l) => !have.has(l.url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/+$/, "").toLowerCase()));
+    if (fresh.length) {
+      setLinks((prev) => [...prev, ...fresh.map((l) => ({ type: l.type, url: l.url, label: l.label ?? "" }))]);
+      filled.push(`${fresh.length} link${fresh.length > 1 ? "s" : ""}`);
+    }
+    // Photos: hero first if empty, then gallery slots.
+    const queue = [...images];
+    if (!heroImageUrl && queue.length) setHeroImageUrl(queue.shift()!);
+    const room = GALLERY_MAX - galleryImages.length;
+    if (room > 0 && queue.length) setGalleryImages((prev) => [...prev, ...queue.slice(0, room)]);
+    return { filled, kept };
+  }
+
   function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
@@ -175,6 +212,15 @@ export default function OrgEditor({
   }
 
   return (
+    <div className="space-y-8">
+    <GenerateFromLinks
+      kind="place"
+      placeId={place.id}
+      getCurrentImages={() => [heroImageUrl, thumbnailImageUrl, ...galleryImages].filter((u): u is string => !!u)}
+      defaultName={place.name === "New Organization" ? "" : place.name}
+      startOpen={!place.description}
+      onPlaceDraft={applyDraft}
+    />
     <form onSubmit={handleSave} className="space-y-8">
       <div className="flex items-center gap-2">
         <span className="text-xs text-[#999] uppercase tracking-wide">Directory status</span>
@@ -193,6 +239,11 @@ export default function OrgEditor({
             <img src={heroImageUrl} alt="" className="w-full h-full object-cover" style={styleFor(heroImageUrl, PLACE_HERO_OBJECT_POSITION)} />
           )}
         </div>
+        {[heroImageUrl, ...galleryImages].some((u) => isGeneratedUrl(u) && !place.approvedGenerated.includes(u!)) && (
+          <p className="text-xs text-[#a07a00] bg-[#fff8e1] border border-[#f1e2a8] rounded-lg px-3 py-2">
+            Some photos here were imported by &ldquo;Generate from links&rdquo; (copies from their own sites). Until the org submits its page, replacing or removing them and saving deletes the imported copies from storage; once it submits they&rsquo;re kept. Check you&rsquo;re happy using them before sharing.
+          </p>
+        )}
         <div className="flex items-center gap-3">
           <label className="inline-block text-sm text-[#555] border border-[#e5e5e5] rounded-full px-4 py-2 cursor-pointer hover:border-[#999] transition-colors">
             {uploading ? "Uploading…" : heroImageUrl ? "Replace hero image" : "Upload hero image"}
@@ -442,5 +493,6 @@ export default function OrgEditor({
         </button>
       </div>
     </form>
+    </div>
   );
 }

@@ -65,7 +65,8 @@ export async function DELETE(req: NextRequest) {
   }
 
   try {
-    await del(image.url);
+    // Photos the artist approved by submitting their page are kept like any upload.
+    if (image.uploadedBy !== "generated-approved") await del(image.url);
   } catch {
     // Non-critical — image removed from DB regardless
   }

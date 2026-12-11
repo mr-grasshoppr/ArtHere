@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
 import { slugify } from "@/lib/slug";
+import { approveGeneratedImages } from "@/lib/generated-images";
 
 export async function uniqueArtistSlug(name: string): Promise<string> {
   const base = slugify(name) || "artist";
@@ -59,6 +60,9 @@ export async function setArtistPlaceholder(artistId: string, isPlaceholder: bool
       ...(isPlaceholder ? {} : { submittedForReviewAt: null }),
     },
   });
+  // Going live counts as the artist's OK (they emailed, or submitted): keep any
+  // photos imported by "Generate from links" from here on.
+  if (!isPlaceholder) await approveGeneratedImages("artist", artistId);
   // The admin list and the public city pages both read this flag.
   revalidatePath("/admin/artists");
   revalidatePath("/cities/portland");

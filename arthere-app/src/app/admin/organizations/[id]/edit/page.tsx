@@ -9,6 +9,11 @@ import { SendPlaceInviteButton } from "../SendPlaceInviteButton";
 import OrgVisibilityToggle from "../../OrgVisibilityToggle";
 import { getFocals } from "@/lib/image-focus";
 import { getKnownNeighborhoods } from "@/lib/neighborhoods";
+import ShareDraft from "../../../generate/ShareDraft";
+
+// "Generate from links" runs its server action from this page: reading several
+// sites and calling the model takes a while.
+export const maxDuration = 120;
 
 // The one page for viewing AND editing an organization — mirrors
 // /admin/artists/[id]/edit. Notes, team, sign-in problems and the invite used
@@ -35,6 +40,9 @@ export default async function AdminOrgEditPage({ params }: { params: Promise<{ i
   });
 
   if (!place) notFound();
+
+  // Imported-by-generator photos the org has accepted by submitting their page.
+  const approvedGenerated = (await prisma.generatedImage.findMany({ where: { ownerType: "place", ownerId: place.id, approvedAt: { not: null } }, select: { url: true } })).map((g) => g.url);
 
   const [initialFocalsEntries, neighborhoodOptions, blockedAccess, revisions] = await Promise.all([
     getFocals([place.heroImageUrl, place.thumbnailImageUrl, ...place.galleryImages]),
@@ -137,6 +145,8 @@ export default async function AdminOrgEditPage({ params }: { params: Promise<{ i
             </div>
           </div>
 
+          <ShareDraft kind="place" id={place.id} pageHref={`/places/${place.slug}`} />
+
           {revisions.length > 0 && (
             <div className="bg-white border border-[#e5e5e5] rounded-lg p-5">
               <p className="text-xs text-[#999] mb-3 uppercase tracking-wide">Recent Activity</p>
@@ -161,6 +171,7 @@ export default async function AdminOrgEditPage({ params }: { params: Promise<{ i
           <OrgEditor
             place={{
               id: place.id,
+              approvedGenerated,
               name: place.name,
               neighborhood: place.neighborhood ?? "",
               description: place.description ?? "",

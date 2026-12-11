@@ -981,3 +981,20 @@ model EventSubmission {
 
   @@index([createdAt])
 }
+
+// ─── Generated images ────────────────────────────────────────────────────────
+// Photos pulled in by the admin "Generate from links" tool (copies of pictures
+// on an artist's/place's own site). Tracked here so they can be told apart from
+// real uploads: while approvedAt is null they're deleted from storage when
+// replaced or removed; once the artist/place submits their page they're
+// approved ("generated-approved") and kept like any other image.
+model GeneratedImage {
+  url        String    @id
+  // "artist" | "place"
+  ownerType  String
+  ownerId    String
+  createdAt  DateTime  @default(now())
+  approvedAt DateTime?
+
+  @@index([ownerType, ownerId])
+}

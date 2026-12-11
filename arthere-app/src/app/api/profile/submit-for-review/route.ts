@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { resend } from "@/lib/resend";
 import { AdminNotificationEmail } from "@/emails/AdminNotificationEmail";
 import { renderEmail } from "@/lib/render-email";
+import { approveGeneratedImages } from "@/lib/generated-images";
 
 // POST — the artist's deliberate "I'm done, please look at this" signal.
 // Separate from the autosave in /api/profile so it isn't fired on every
@@ -25,6 +26,8 @@ export async function POST() {
     where: { id: artist.id },
     data: { submittedForReviewAt: new Date() },
   });
+  // Submitting accepts any photos imported by "Generate from links": they're kept from here on.
+  await approveGeneratedImages("artist", artist.id);
 
   waitUntil(
     (async () => {

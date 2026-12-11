@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { updateArtistProfile, setArtistEmail, setArtistCity } from "../actions";
 import { MEDIUM_OPTIONS, OFFERING_OPTIONS, LINK_TYPE_OPTIONS, BIO_MAX_CHARS } from "@/lib/artist-options";
 import { CharCounter } from "@/components/CharCounter";
+import GenerateFromLinks, { type ApplyReport } from "../../../generate/GenerateFromLinks";
+import type { ArtistDraft } from "@/lib/profile-generator";
 
 type Place = { id: string; name: string; neighborhood: string | null };
 type CityOption = { id: string; label: string };
@@ -128,6 +130,43 @@ export default function AdminProfileEditor({
     });
   }
 
+  // Fills only fields that are still empty with what "Generate from links"
+  // found. Nothing is saved until the admin presses Save.
+  function applyDraft(d: ArtistDraft, enteredName: string): ApplyReport {
+    const filled: string[] = [];
+    const kept: string[] = [];
+    const put = (label: string, had: boolean, has: boolean, set: () => void) => {
+      if (!has) return;
+      if (had) kept.push(label);
+      else {
+        set();
+        filled.push(label);
+      }
+    };
+    const placeholderName = !firstName.trim() || (firstName === "New" && lastName === "Artist");
+    const parts = enteredName.split(/\s+/).filter(Boolean);
+    const nf = d.firstName ?? parts[0] ?? "";
+    const nl = d.lastName ?? (parts.length > 1 ? parts.slice(1).join(" ") : "");
+    put("Name", !placeholderName, !!nf, () => { setFirstName(nf); setLastName(nl); });
+    put("Bio", !!bio.trim(), !!d.bio, () => setBio(d.bio!));
+    put("Quote", !!quote.trim(), !!d.quote, () => { setQuote(d.quote!); setQuoteAttribution(d.quoteAttribution ?? ""); });
+    put("Neighborhood", !!neighborhood.trim(), !!d.neighborhood, () => setNeighborhood(d.neighborhood!));
+    put("Medium", mediumSelected.size > 0 || !!mediumOther.trim(), d.medium.length > 0, () => {
+      setMediumSelected(new Set(d.medium.filter((m) => MEDIUM_OPTIONS.includes(m))));
+      const other = d.medium.filter((m) => !MEDIUM_OPTIONS.includes(m)).join(", ");
+      if (other) { setMediumOther(other); setShowMediumOther(true); }
+    });
+    const labels = d.offerings.map((v) => OFFERING_OPTIONS.find((o) => o.value === v)?.label).filter((l): l is string => !!l);
+    put("What to hire for", offeringsChecked.size > 0 || customOfferings.length > 0, labels.length > 0, () => setOfferingsChecked(new Set(labels)));
+    const have = new Set(links.map((l) => l.url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/+$/, "").toLowerCase()));
+    const fresh = d.links.filter((l) => !have.has(l.url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/+$/, "").toLowerCase()));
+    if (fresh.length) {
+      setLinks((prev) => [...prev, ...fresh.map((l) => ({ type: l.type, url: l.url, label: l.label ?? "" }))]);
+      filled.push(`${fresh.length} link${fresh.length > 1 ? "s" : ""}`);
+    }
+    return { filled, kept };
+  }
+
   function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!firstName.trim()) return;
@@ -174,7 +213,17 @@ export default function AdminProfileEditor({
     });
   }
 
+  const defaultName = firstName === "New" && lastName === "Artist" ? "" : [firstName, lastName].filter(Boolean).join(" ");
+
   return (
+    <div className="space-y-8">
+    <GenerateFromLinks
+      kind="artist"
+      artistId={artist.id}
+      defaultName={defaultName}
+      startOpen={!artist.bio && !artist.medium}
+      onArtistDraft={applyDraft}
+    />
     <form onSubmit={handleSave} className="space-y-8">
       {/* Basic info */}
       <section className="bg-white border border-[#e5e5e5] rounded-lg p-5 space-y-4">
@@ -596,5 +645,6 @@ export default function AdminProfileEditor({
         </button>
       </div>
     </form>
+    </div>
   );
 }

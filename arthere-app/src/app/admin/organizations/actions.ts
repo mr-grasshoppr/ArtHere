@@ -11,6 +11,7 @@ import { snapshotPlace } from "@/lib/profile-revision";
 import { slugify } from "@/lib/slug";
 import { joinNeighborhoodList, parseNeighborhoodList } from "@/lib/neighborhoods";
 import { LinkType } from "@prisma/client";
+import { approveGeneratedImages, purgeUnusedGenerated } from "@/lib/generated-images";
 import { normalizeLinkUrl } from "@/lib/social-link";
 import { syncPlaceLocations } from "@/lib/geocode";
 import { replaceListedArtists } from "@/lib/place-listed-artists-server";
@@ -87,6 +88,11 @@ type OrgInput = {
 export async function updateOrganization(placeId: string, data: OrgInput) {
   const session = await requireAdmin();
 
+  const before = await prisma.place.findUnique({
+    where: { id: placeId },
+    select: { heroImageUrl: true, thumbnailImageUrl: true, galleryImages: true },
+  });
+
   await prisma.place.update({
     where: { id: placeId },
     data: {
@@ -126,6 +132,10 @@ export async function updateOrganization(placeId: string, data: OrgInput) {
   if (email) await attachPlaceUser(placeId, email);
 
   await snapshotPlace(placeId, "admin", session.user?.email);
+
+  // Imported-from-links photos that this save replaced or removed are deleted
+  // from storage (only if nothing else still references them).
+  if (before) await purgeUnusedGenerated([before.heroImageUrl, before.thumbnailImageUrl, ...before.galleryImages]);
 }
 
 // Live/hidden switch — inDirectory controls whether the org shows in the public
@@ -141,6 +151,9 @@ export async function setPlaceVisibility(placeId: string, inDirectory: boolean) 
       ...(inDirectory ? { submittedForReviewAt: null } : {}),
     },
   });
+  // Going live counts as the org's OK: keep any photos imported by
+  // "Generate from links" from here on.
+  if (inDirectory) await approveGeneratedImages("place", placeId);
 }
 
 // Tucks pages out of the default admin list and unconditionally out of
