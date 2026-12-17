@@ -55,9 +55,9 @@ export default async function Home() {
     { title: 'Mapping', kicker: 'Places & networks', tone: 'chartreuse', status: 'Live', href: `${home}/map?view=network`, cta: 'Explore the map',
       media: { kind: 'gif', src: '/images/mapping-demo.gif', pos: 'center top' },
       body: 'A map and network of the people, places, and organizations that make art happen near you.' },
-    { title: 'Storytelling', kicker: 'Local Art Stories', tone: 'pink', status: 'In progress', href: '/stories', cta: 'Learn more',
+    { title: 'Storytelling', kicker: 'Local Art Stories', tone: 'pink', status: 'Live', href: '/stories', cta: 'Watch the stories',
       media: { kind: 'photo', src: '/images/Community_voices_MD.webp', pos: 'center' },
-      body: 'In collaboration with partners, we tell multi-media stories about the impact of the arts, grounded in our community-based research.' },
+      body: 'In collaboration with partners, we tell video stories about the impact of the arts, grounded in our community-based research.' },
     { title: 'Events', kicker: 'Happenings', tone: 'ink', status: 'Coming soon', href: `${home}/events`, cta: 'Learn more',
       media: { kind: 'gif', src: '/images/happenings-timeline-map.gif', pos: 'center bottom' },
       body: 'A calendar of exhibitions, open studios and openings across the city, drawn from the places that host them.' },
@@ -150,19 +150,19 @@ export default async function Home() {
         <section className="bg-white">
           <div className={`${wrap} pt-12 pb-9 sm:pt-24 sm:pb-10`}>
             <Label>How We Do It</Label>
-            <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+            <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {does.filter(d => d.status === 'Live').map(d => (
                 <Link key={d.title} href={d.href} className="group block">
                   <article className={`h-full overflow-hidden rounded-[6px] transition-opacity duration-200 ${TONES[d.tone]} group-hover:opacity-85`}>
                     <div className="relative aspect-[16/9] sm:aspect-[4/3] bg-[#0a0a0a] overflow-hidden">
-                      <Image src={d.media.src} alt="" fill unoptimized={d.media.kind === 'gif'} sizes="(max-width: 640px) 90vw, 460px" className="object-cover" style={{ objectPosition: d.media.pos }} />
+                      <Image src={d.media.src} alt="" fill unoptimized={d.media.kind === 'gif'} sizes="(max-width: 640px) 90vw, (max-width: 1024px) 460px, 320px" className="object-cover" style={{ objectPosition: d.media.pos }} />
                     </div>
                     <div className="px-5 pt-4 pb-5 sm:pt-5 sm:pb-6">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-[0.7rem] font-bold tracking-[0.16em] uppercase opacity-85">{d.kicker}</span>
                         <span className="text-[0.68rem] font-extrabold tracking-[0.14em] uppercase px-2.5 py-[3px] rounded-full bg-[#1a1a1a] text-white">{d.status}</span>
                       </div>
-                      <h3 className={`${DISPLAY} text-[2.2rem] sm:text-[2.6rem] mt-2 mb-2`}>{d.title}</h3>
+                      <h3 className={`${DISPLAY} text-[2.2rem] sm:text-[2.6rem] lg:text-[2.2rem] mt-2 mb-2`}>{d.title}</h3>
                       <p className="text-[0.95rem] leading-[1.6]">{d.body}</p>
                       <span className="inline-block mt-3 sm:mt-4 font-display text-[1.4rem] tracking-[0.06em] border-b-2 border-current">{d.cta} &rarr;</span>
                     </div>
