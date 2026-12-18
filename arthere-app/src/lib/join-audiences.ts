@@ -108,11 +108,11 @@ export const JOIN_AUDIENCES: JoinAudience[] = [
     audience: 'Partners',
     title: 'Collaborate with us',
     intro:
-      'Art Here works with arts councils, nonprofits, businesses, community leaders, artists and neighbors. We can tell your story, co-host events with you, share your happenings and calls for art, and collaborate with you on a grant proposal.',
+      'Art Here works with arts councils, nonprofits, businesses, community leaders, artists and neighbors. We offer storytelling, data visualization, event tools, and impact research.',
     expect: [
       'Tell us about you or your organization and which services interest you.',
       'We’ll reply by email to set up a short conversation.',
-      'Together we decide what a partnership looks like: stories, events, calls for art or a grant proposal.',
+      'Together we decide what a partnership looks like: stories, data visualization, events or impact research.',
     ],
     fields: [
       { id: 'name', label: 'Your name', type: 'text', required: true, placeholder: 'Jane Smith', maps: 'name' },
@@ -130,9 +130,9 @@ export const JOIN_AUDIENCES: JoinAudience[] = [
       label: 'Which services interest you?',
       options: [
         'Storytelling',
-        'Co-hosting events',
-        'Sharing happenings and calls for art',
-        'Collaborating on a grant proposal',
+        'Data visualization',
+        'Event tools',
+        'Impact research',
       ],
     },
     messageLabel: 'Tell us more about what you have in mind',

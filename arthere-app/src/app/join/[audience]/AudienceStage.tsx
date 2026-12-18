@@ -25,7 +25,7 @@ const STAGES: Record<
   organizations: {
     eyebrow: 'Join us · Partners',
     heading: 'Collaborate with us',
-    sub: 'We offer storytelling, co-hosted events, a place to share happenings and calls for art, and help with grant proposals. Tell us what you have in mind!',
+    sub: 'Storytelling, data visualization, event tools, and impact research. Let’s build it together!',
     slides: [
       { id: 'network', label: 'Network', src: '/join/organizations-network.gif?v=2', position: '60% 100%', mobile: '100% 100%' },
       { id: 'map', label: 'Map', src: '/join/organizations-map.gif?v=2', position: '60% 50%', mobile: '70% 50%' },
