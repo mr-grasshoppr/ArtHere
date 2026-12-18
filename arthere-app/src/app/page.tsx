@@ -91,11 +91,15 @@ export default async function Home() {
         <div className="px-5 sm:px-10 pb-6 lg:pb-10 max-w-[1500px] mx-auto">
           <div className="text-[0.75rem] font-bold tracking-[0.22em] uppercase text-[#bdd349] mb-4">Now live in Portland, OR</div>
           <h1 className="font-display uppercase text-[clamp(2.6rem,min(8vw,11vh),7.5rem)] leading-[0.88] tracking-[0.01em] max-w-[18ch] [text-shadow:0_2px_24px_rgba(0,0,0,0.35)]">
-            Artists live here.
+            Putting local artists on the map.
           </h1>
           <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
             <p className="max-w-[34rem] text-[1rem] lg:text-[1.15rem] text-white/90 font-light leading-[1.6]">
-              Art Here surfaces the art that’s happening around you—and why it matters.
+              Art Here surfaces the art around you—and why it matters. Explore the{' '}
+              <Link href={`${home}/map`} className="text-[#bdd349] font-normal underline underline-offset-[3px] decoration-1 hover:opacity-75 transition-opacity">map</Link>,{' '}
+              <Link href={`${home}/map?view=network`} className="text-[#f96a9b] font-normal underline underline-offset-[3px] decoration-1 hover:opacity-75 transition-opacity">network</Link>,{' '}
+              <Link href="/stories" className="text-[#07b26b] font-normal underline underline-offset-[3px] decoration-1 hover:opacity-75 transition-opacity">stories</Link>, and{' '}
+              <Link href={`${home}/artists`} className="text-[#bdd349] font-normal underline underline-offset-[3px] decoration-1 hover:opacity-75 transition-opacity">living directories</Link>.
             </p>
             <div className="flex gap-3">
               <Link href={`${home}?browse`} className={`${btn} !px-4 !py-2.5 !text-[1.1rem] whitespace-nowrap sm:!text-[1.35rem] sm:!px-6 sm:!py-3 bg-[#bdd349] text-[#1a1a1a]`}>Browse the artwork<span className="hidden sm:inline"> →</span></Link>
@@ -113,13 +117,10 @@ export default async function Home() {
               <div className="sm:col-span-5"><Label>What We Do</Label></div>
               <div className="sm:col-span-7 text-[1.05rem] text-[#555] font-light leading-[1.85] [&>p]:mb-[18px] [&>p:last-child]:mb-0">
                 <p>
-                  Art Here highlights and celebrates local artists. We partner with local organizations
-                  and community leaders to capture residents&rsquo; art stories and build a living
-                  directory of artists and the places that support them.
-                </p>
-                <p>
-                  Great neighborhoods are shaped by the artists who live in them. Art Here helps
-                  communities see, celebrate, and support their own.
+                  Art Here makes local art ecosystems visible. Alongside residents&rsquo; stories, our
+                  interactive mapping tools and network graph show where artists are creating, who
+                  they&rsquo;re collaborating with, and the spaces that support them&mdash;so communities
+                  can easily see, celebrate, and back their own.
                 </p>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-2">
                   <Link href={home} className="text-[#1a1a1a] underline underline-offset-[3px] decoration-[#bbb] hover:opacity-60 transition-opacity">
