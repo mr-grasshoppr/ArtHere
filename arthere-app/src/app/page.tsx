@@ -102,7 +102,6 @@ export default async function Home() {
               <Link href={`${home}/artists`} className="text-[#bdd349] font-normal underline underline-offset-[3px] decoration-1 hover:opacity-75 transition-opacity">living directories</Link>.
             </p>
             <div className="flex gap-3">
-              <Link href={`${home}?browse`} className={`${btn} !px-4 !py-2.5 !text-[1.1rem] whitespace-nowrap sm:!text-[1.35rem] sm:!px-6 sm:!py-3 bg-[#bdd349] text-[#1a1a1a]`}>Browse the artwork<span className="hidden sm:inline"> →</span></Link>
               <a href="#involved" className={`${btn} !px-4 !py-2.5 !text-[1.1rem] whitespace-nowrap sm:!text-[1.35rem] sm:!px-6 sm:!py-3 border-2 border-white text-white`}>Get involved<span className="hidden sm:inline"> ↓</span></a>
             </div>
           </div>
