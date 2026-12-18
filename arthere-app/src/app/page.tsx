@@ -91,11 +91,11 @@ export default async function Home() {
         <div className="px-5 sm:px-10 pb-6 lg:pb-10 max-w-[1500px] mx-auto">
           <div className="text-[0.75rem] font-bold tracking-[0.22em] uppercase text-[#bdd349] mb-4">Now live in Portland, OR</div>
           <h1 className="font-display uppercase text-[clamp(2.6rem,min(8vw,11vh),7.5rem)] leading-[0.88] tracking-[0.01em] max-w-[18ch] [text-shadow:0_2px_24px_rgba(0,0,0,0.35)]">
-            Art Here reveals the artists near you.
+            Artists live here.
           </h1>
           <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
             <p className="max-w-[34rem] text-[1rem] lg:text-[1.15rem] text-white/90 font-light leading-[1.6]">
-              A living directory of local artists and the places that support them.
+              Surfacing the art that’s happening—and why it matters.
             </p>
             <div className="flex gap-3">
               <Link href={`${home}?browse`} className={`${btn} !px-4 !py-2.5 !text-[1.1rem] whitespace-nowrap sm:!text-[1.35rem] sm:!px-6 sm:!py-3 bg-[#bdd349] text-[#1a1a1a]`}>Browse the artwork<span className="hidden sm:inline"> →</span></Link>
