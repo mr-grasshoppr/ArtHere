@@ -49,7 +49,7 @@ export default async function Home() {
   // Each card shows the thing it describes. GIFs are served as-is (unoptimized)
   // so they keep animating.
   const does = [
-    { title: 'Artist directory', kicker: 'Meet the artists', tone: 'green', status: 'Live', href: `${home}/artists`, cta: 'Browse artists',
+    { title: 'Directory', kicker: 'Meet the artists', tone: 'green', status: 'Live', href: `${home}/artists`, cta: 'Browse artists',
       media: { kind: 'gif', src: '/images/artist-directory-demo.gif', pos: 'center top' },
       body: 'Discover local artists, the work you love, and the places and organizations that support them.' },
     { title: 'Mapping', kicker: 'Places & networks', tone: 'chartreuse', status: 'Live', href: `${home}/map?view=network`, cta: 'Explore the map',
