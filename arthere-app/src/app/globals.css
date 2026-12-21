@@ -42,3 +42,28 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/*
+ * Every native dropdown on the site: draw our own chevron so the arrow sits
+ * 1rem in from the right edge, instead of wherever each browser puts it
+ * (Chrome/Safari jam it against the border). Base layer, so a component can
+ * still restyle a select with utilities.
+ */
+@layer base {
+  select:not([multiple]):not([size]) {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 12px 8px;
+  }
+}
+
+/*
+ * Room for that chevron. Unlayered on purpose: px-* utilities on a select
+ * would otherwise shrink the right padding and run the text under the arrow.
+ */
+select:not([multiple]):not([size]) {
+  padding-right: 2.5rem;
+}

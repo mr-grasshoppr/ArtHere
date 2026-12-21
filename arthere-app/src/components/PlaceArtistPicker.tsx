@@ -187,16 +187,8 @@ export function PlaceArtistPicker({
           <select
             value={relationship}
             onChange={e => setRelationship(e.target.value as PlaceRelationship)}
-            // appearance-none + our own chevron, so the arrow sits a consistent
-            // distance from the right edge instead of wherever the browser puts it.
-            className={`${fieldClassName} appearance-none pr-10 sm:w-auto`}
-            style={{
-              backgroundImage:
-                "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
-              backgroundRepeat: 'no-repeat',
-              backgroundPosition: 'right 1rem center',
-              backgroundSize: '12px 8px',
-            }}
+            // The chevron and its right padding come from the global select rule in globals.css.
+            className={`${fieldClassName} sm:w-auto`}
             aria-label={`How ${picked.name} is connected`}
           >
             {PLACE_RELATIONSHIP_ORDER.map(rel => (
