@@ -375,6 +375,33 @@ twice already; only actually checking the rendered email will.
 
 ---
 
+## CARDS — the homepage "How We Do It" live cards
+
+The big colored cards for the features that are live (Directory, Mapping,
+Storytelling, …) sit in a grid of one, two or three columns depending on
+screen width.
+
+**CARDS-1. The cards fill every row, at every screen width, for any number
+of cards.** A card never sits next to an empty cell. When the count doesn't
+divide evenly into the columns, the last card stretches across the leftover
+space and lays out image-beside-text so it doesn't become a giant photo.
+Three cards: one per row on phones, two plus one full-width card on tablets,
+three across on desktop.
+
+This shipped broken once (December 2026): marking Storytelling live made three
+cards in a two-column grid, leaving a hole beside it at tablet width.
+
+**Implemented by** [`arthere-app/src/lib/feature-cards.ts`](arthere-app/src/lib/feature-cards.ts)
+(`cardGridClass`, `cardClasses`), used by the live-card grid in
+[`arthere-app/src/app/page.tsx`](arthere-app/src/app/page.tsx). Don't hard-code
+`grid-cols-*` on that grid.
+
+**Guarded by** [`arthere-app/src/lib/__tests__/feature-cards.test.ts`](arthere-app/src/lib/__tests__/feature-cards.test.ts),
+which places 1–8 cards at each breakpoint the way CSS grid does and fails on
+any row with an empty cell.
+
+---
+
 ## PALETTE — the brand colors
 
 Three colors, taken from the statement-band artwork. Use these hex values

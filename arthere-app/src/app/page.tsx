@@ -12,6 +12,7 @@ import { faqItem, TEASER_IDS } from '@/lib/faq';
 import { InvolvedList } from './_home/InvolvedList';
 import { HeroStage } from './_home/HeroStage';
 import { getKobo2City } from './_home/data';
+import { cardGridClass, cardClasses } from '@/lib/feature-cards';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
@@ -62,6 +63,8 @@ export default async function Home() {
       media: { kind: 'gif', src: '/images/happenings-timeline-map.gif', pos: 'center bottom' },
       body: 'A calendar of exhibitions, open studios and openings across the city, drawn from the places that host them.' },
   ] as const;
+  // Live cards always fill their rows: see cardGridClass/cardClasses (CARDS-1).
+  const live = does.filter(d => d.status === 'Live');
   const TONES = {
     pink: 'bg-[#c41e5c] text-white',
     green: 'bg-[#079a5e] text-white',
@@ -150,11 +153,11 @@ export default async function Home() {
         <section className="bg-white">
           <div className={`${wrap} pt-12 pb-9 sm:pt-24 sm:pb-10`}>
             <Label>How We Do It</Label>
-            <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-              {does.filter(d => d.status === 'Live').map(d => (
-                <Link key={d.title} href={d.href} className="group block">
-                  <article className={`h-full overflow-hidden rounded-[6px] transition-opacity duration-200 ${TONES[d.tone]} group-hover:opacity-85`}>
-                    <div className="relative aspect-[16/9] sm:aspect-[4/3] bg-[#0a0a0a] overflow-hidden">
+            <div className={`mt-8 sm:mt-10 ${cardGridClass(live.length)} gap-4 sm:gap-6`}>
+              {live.map((d, i) => { const c = cardClasses(i, live.length); return (
+                <Link key={d.title} href={d.href} className={`group block ${c.cell}`}>
+                  <article className={`h-full overflow-hidden rounded-[6px] transition-opacity duration-200 ${TONES[d.tone]} group-hover:opacity-85 ${c.article}`}>
+                    <div className={`relative ${c.media} bg-[#0a0a0a] overflow-hidden`}>
                       <Image src={d.media.src} alt="" fill unoptimized={d.media.kind === 'gif'} sizes="(max-width: 640px) 90vw, (max-width: 1024px) 460px, 320px" className="object-cover" style={{ objectPosition: d.media.pos }} />
                     </div>
                     <div className="px-5 pt-4 pb-5 sm:pt-5 sm:pb-6">
@@ -168,7 +171,7 @@ export default async function Home() {
                     </div>
                   </article>
                 </Link>
-              ))}
+              ); })}
             </div>
             <p className="mt-10 mb-3 text-[0.75rem] font-bold tracking-[0.16em] uppercase text-[#555]">Coming next</p>
             <ul className="border-t-2 border-[#1a1a1a]">
