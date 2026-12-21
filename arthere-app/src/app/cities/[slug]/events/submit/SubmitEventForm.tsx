@@ -41,7 +41,7 @@ export default function SubmitEventForm({ places, artistNames, eventsHref }: { p
   if (status === 'done') {
     return (
       <div>
-        <p className="text-lg font-medium mb-2">Thanks — we got it!</p>
+        <p className="text-lg font-medium mb-2">Thanks, we got it!</p>
         <p className="text-sm text-[#666] mb-6">We&rsquo;ll review your event and be in touch if we have questions.</p>
         <Link href={eventsHref} className="text-sm underline">← Back to events</Link>
       </div>
@@ -60,7 +60,7 @@ export default function SubmitEventForm({ places, artistNames, eventsHref }: { p
         <select id="se-place" name="placeChoice" required value={placeChoice} onChange={(e) => setPlaceChoice(e.target.value)} className={field}>
           <option value="" disabled>Choose a place…</option>
           {places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          <option value={NEW_PLACE}>Somewhere else — not on Art Here yet</option>
+          <option value={NEW_PLACE}>Somewhere else (not on Art Here yet)</option>
         </select>
         {placeChoice === NEW_PLACE && (
           <div className="mt-3 flex flex-col gap-3 p-4 rounded-lg bg-[#f7f7f3]">

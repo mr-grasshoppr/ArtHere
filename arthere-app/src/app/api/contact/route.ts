@@ -90,9 +90,9 @@ export async function POST(req: NextRequest) {
       from: 'Art Here <hello@artishere.org>',
       to: submitterEmail,
       bcc: 'hello@artishere.org',
-      subject: `We got your message — ${subject}`,
+      subject: `We got your message: ${subject}`,
       html: confirmationHtml,
-      text: `Thanks for reaching out! We received your message and will be in touch soon.\n\n— The Art Here Team`,
+      text: `Thanks for reaching out! We received your message and will be in touch soon.\n\nThe Art Here Team`,
     }),
   ]);
 

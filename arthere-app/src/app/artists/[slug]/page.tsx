@@ -33,7 +33,7 @@ export async function generateMetadata({
   });
   if (!artist) return { title: 'Art Here' };
   const description = artistDescription({ ...artist, cityLabel: cityLabel(artist.city) });
-  const title = `${artist.name} — Art Here`;
+  const title = `${artist.name} | Art Here`;
   return {
     title,
     description,

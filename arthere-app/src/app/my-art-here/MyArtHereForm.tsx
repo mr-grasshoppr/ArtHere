@@ -60,7 +60,7 @@ export function MyArtHereForm() {
       </h1>
       <p className="text-[1rem] text-[#555] font-light leading-[1.8] mb-8">
         Enter your email to sign in and edit your Art Here profile.
-        We&rsquo;ll send you a secure link — no password needed.
+        We&rsquo;ll send you a secure link, no password needed.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 mb-10">

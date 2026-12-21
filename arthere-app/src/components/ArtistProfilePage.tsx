@@ -165,7 +165,7 @@ export function ArtistProfilePage({ artist, citySlug, cityDisplayName, focals, p
               <blockquote className={quoteCls}>
                 &ldquo;{artist.quote}&rdquo;
                 {artist.quoteAttribution && (
-                  <footer className="not-italic mt-1.5 text-[#aaa]">— {artist.quoteAttribution}</footer>
+                  <footer className="not-italic mt-1.5 text-[#aaa]">{artist.quoteAttribution}</footer>
                 )}
               </blockquote>
             )}

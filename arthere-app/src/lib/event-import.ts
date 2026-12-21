@@ -106,7 +106,7 @@ export async function importEventFromUrl(sourceUrl: string, now = new Date()): P
     content = [{ type: 'text', text: `${PROMPT(today)}\n\n--- SOURCE (${fetched.finalUrl}) ---\n${page.text}` }];
     coverSourceUrl = page.ogImage;
   } else {
-    throw new Error('We can read web pages, images and PDFs — that link was something else.');
+    throw new Error('We can read web pages, images and PDFs. That link was something else.');
   }
 
   const response = await client.messages.create({ model: MODEL, max_tokens: 1200, messages: [{ role: 'user', content }] });

@@ -30,7 +30,7 @@ export function StayInTouchForm() {
           Sign up for our email updates
         </div>
         <p className="text-[0.85rem] text-white">
-          You&rsquo;re on the list — thanks for staying in touch!
+          You&rsquo;re on the list. Thanks for staying in touch!
         </p>
       </div>
     );
@@ -70,7 +70,7 @@ export function StayInTouchForm() {
         </button>
       </form>
       {status === 'error' && (
-        <p className="text-[0.8rem] text-[#f87171] mt-2">Something went wrong — please try again.</p>
+        <p className="text-[0.8rem] text-[#f87171] mt-2">Something went wrong. Please try again.</p>
       )}
     </div>
   );

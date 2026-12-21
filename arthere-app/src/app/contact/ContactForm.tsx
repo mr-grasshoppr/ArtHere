@@ -181,7 +181,7 @@ export function ContactForm() {
 
           {status === 'error' && (
             <p className="text-[0.85rem] text-[#b91c1c]">
-              Something went wrong — please try again or email us at hello@artishere.org
+              Something went wrong. Please try again or email us at hello@artishere.org
             </p>
           )}
 

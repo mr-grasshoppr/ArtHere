@@ -32,7 +32,7 @@ export async function generateMetadata({
     select: { name: true, bio: true, medium: true, neighborhood: true, isPlaceholder: true, isArchived: true, city: true },
   });
   return {
-    title: artist ? `${artist.name} — Art Here` : 'Art Here',
+    title: artist ? `${artist.name} | Art Here` : 'Art Here',
     description: artist ? artistDescription({ ...artist, cityLabel: cityLabel(artist.city) }) : undefined,
     robots: artist && (artist.isPlaceholder || artist.isArchived) ? { index: false, follow: false } : undefined,
     // Same canonical as /artists/[slug] so the two URLs don't compete.

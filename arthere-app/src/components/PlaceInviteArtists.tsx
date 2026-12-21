@@ -32,7 +32,7 @@ export function PlaceInviteArtists({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      alert("Couldn't copy automatically — select the message and copy it manually.");
+      alert("Couldn't copy automatically. Select the message and copy it manually.");
     }
   }
 
@@ -40,7 +40,7 @@ export function PlaceInviteArtists({
     <div>
       <p className="text-[0.8rem] text-[#999] mb-4 max-w-[560px]">
         Want an artist you listed to have their own profile? Send them this invitation from your own email. Their name is
-        optional — leave it blank to fill in later.
+        optional, leave it blank to fill in later.
       </p>
       <input
         value={artistName}

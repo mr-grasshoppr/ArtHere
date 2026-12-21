@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
     bcc: 'hello@artishere.org',
     subject: 'Thanks for your interest in Art Here',
     html,
-    text: 'Hey! Thanks for your interest in Art Here. Looking forward to keeping you in the loop!\n\n— The Art Here Team',
+    text: 'Hey! Thanks for your interest in Art Here. Looking forward to keeping you in the loop!\n\nThe Art Here Team',
   });
 
   return NextResponse.json({ ok: true });

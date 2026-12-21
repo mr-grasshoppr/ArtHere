@@ -140,7 +140,7 @@ export async function sendPlaceMagicLink({
         }
       : {
           element: React.createElement(MagicLinkEmail, { artistName: placeName, link, bodyText: PLACE_MAGIC_LINK_DEFAULT_BODY_TEXT, noun: 'page' as const }),
-          subject: `Manage your Art Here page — ${placeName}`,
+          subject: `Manage your Art Here page: ${placeName}`,
         };
 
   const { html, text } = await renderEmail(element);
@@ -226,7 +226,7 @@ export async function createPlaceInvitePreview({
 }: SendPlaceLinkParams): Promise<InvitePreview> {
   const token = await mintToken({ placeId }, email);
   const link = `${BASE_URL}/place/setup?token=${token}`;
-  const subject = variant === 'returning' ? 'View and edit your Art Here page' : `Manage your Art Here page — ${placeName}`;
+  const subject = variant === 'returning' ? 'View and edit your Art Here page' : `Manage your Art Here page: ${placeName}`;
   const bodyText = variant === 'returning' ? profileLinkDefaultBodyText('page') : PLACE_MAGIC_LINK_DEFAULT_BODY_TEXT;
   // Places keep the full venue name in the greeting (never truncated to a first word).
   return { email, link, subject, bodyText, greetingName: placeName ?? null };

@@ -87,7 +87,7 @@ export function PlaceTeamManager() {
     <div>
       <div className={LABEL}>Page admins</div>
       <p className="text-[0.8rem] text-[#999] font-light mb-4">
-        Page admins can edit this page. Add another page admin by email — they&rsquo;ll get a sign-in link, no password needed.
+        Page admins can edit this page. Add another page admin by email. They&rsquo;ll get a sign-in link, no password needed.
       </p>
 
       {team === null ? (

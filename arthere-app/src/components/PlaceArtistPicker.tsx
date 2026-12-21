@@ -101,11 +101,11 @@ export function PlaceArtistPicker({
         body: JSON.stringify({ artistId: picked.id, relationship, relationshipLabel: label, placeId }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Couldn't add that artist — please try again.");
+      if (!res.ok) throw new Error(data.error || "Couldn't add that artist. Please try again.");
       onAdded(data.connection as ConnectedArtist);
       reset();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't add that artist — please try again.");
+      setError(e instanceof Error ? e.message : "Couldn't add that artist. Please try again.");
     }
     setAdding(false);
   }
@@ -160,7 +160,7 @@ export function PlaceArtistPicker({
                   <span className="min-w-0">
                   <span className="text-[#1a1a1a]">{c.name}</span>
                   {connectedSlugs.includes(c.slug) && (
-                    <span className="ml-2 text-[0.72rem] text-[#a84573]">already listed — add another role</span>
+                    <span className="ml-2 text-[0.72rem] text-[#a84573]">already listed, add another role</span>
                   )}
                   {(c.medium || c.neighborhood) && (
                     <span className="ml-2 text-[0.78rem] text-[#999] font-light">

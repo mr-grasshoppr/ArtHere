@@ -67,7 +67,7 @@ export function PlaceLocationsEditor({
           </div>
           {unresolved.includes(row.streetAddress.trim()) && (
             <p className="mt-1 text-xs text-[#b45309]">
-              Couldn&apos;t find this address on the map — check the spelling, or add the city and ZIP.
+              Couldn&apos;t find this address on the map. Check the spelling, or add the city and ZIP.
             </p>
           )}
         </div>

@@ -6,7 +6,7 @@ import { TechSupportLink } from '@/components/TechSupportLink';
 import { getLogoSlides } from '@/lib/logo-slides';
 
 export const metadata: Metadata = {
-  title: 'Supporting Local Artists Survey — Art Here',
+  title: 'Supporting Local Artists Survey | Art Here',
   description: 'Tell us about the arts in your community and your art practice.',
 };
 

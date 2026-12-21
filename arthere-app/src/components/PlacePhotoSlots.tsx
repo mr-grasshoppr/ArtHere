@@ -79,7 +79,7 @@ export function PlaceHeroSlot({
       ) : (
         <label className="flex flex-col items-center justify-center w-full h-full cursor-pointer gap-1 absolute inset-0 text-center">
           <span className="text-[#777] text-sm">{c.uploading ? "Uploading…" : "Drop a header photo here"}</span>
-          <span className="text-[#999] text-xs underline underline-offset-2">or browse — this appears at the top of your page</span>
+          <span className="text-[#999] text-xs underline underline-offset-2">or browse. This appears at the top of your page</span>
           <input type="file" accept={ACCEPT} onChange={(e) => pick(e, (f) => onFile(f[0]))} className="hidden" />
         </label>
       )}

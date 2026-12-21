@@ -34,7 +34,7 @@ export async function generateMetadata({
   const { placeSlug } = await params;
   const place = await prisma.place.findUnique({ where: { slug: placeSlug }, select: { name: true } });
   return {
-    title: place ? `${place.name} — Art Here` : 'Art Here',
+    title: place ? `${place.name} | Art Here` : 'Art Here',
     // Same canonical as /places/[slug] so the two URLs don't compete.
     alternates: { canonical: `/places/${placeSlug}` },
   };

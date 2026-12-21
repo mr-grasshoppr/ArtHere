@@ -22,7 +22,7 @@ export function ContactConfirmationEmail() {
         We received your message and will be in touch soon.
       </Text>
       <Text style={{ ...styles.footnote, textAlign: 'center', margin: '40px 0 0' }}>
-        &mdash; The Art Here Team
+        The Art Here Team
       </Text>
     </EmailLayout>
   );

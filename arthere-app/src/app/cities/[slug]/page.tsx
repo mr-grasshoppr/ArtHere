@@ -36,7 +36,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const city = await prisma.city.findUnique({ where: { slug }, select: { displayName: true, name: true, state: true, description: true } });
   const label = city ? cityLabel(city) : slug;
-  const title = `${label} — Art Here`;
+  const title = `${label} | Art Here`;
   const description = cityDescription(label, city?.description);
   return {
     title,

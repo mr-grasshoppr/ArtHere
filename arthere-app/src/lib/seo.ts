@@ -37,11 +37,11 @@ export function placeDescription(p: {
   const fromText = snippet(p.description);
   if (fromText) return fromText;
   const where = [p.neighborhood, p.cityLabel].filter(Boolean).join(', ');
-  return snippet(`${p.name}${where ? ` in ${where}` : ''} — a place that shows and supports local artists, on Art Here.`);
+  return snippet(`${p.name}${where ? ` in ${where}` : ''}, a place that shows and supports local artists, on Art Here.`);
 }
 
 export function cityDescription(label: string, description?: string | null): string {
-  return snippet(description) || `Local ${label} artists and the places that support them — browse the artwork, meet the artists and explore the map.`;
+  return snippet(description) || `Local ${label} artists and the places that support them. Browse the artwork, meet the artists and explore the map.`;
 }
 
 /** Only absolute http(s) URLs belong in `sameAs`. */

@@ -77,7 +77,7 @@ export function InvitePreviewModal({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setError("Couldn't copy — select and copy the link manually.");
+      setError("Couldn't copy. Select and copy the link manually.");
     }
   }
 
@@ -195,7 +195,7 @@ export function InvitePreviewModal({
                 {shotError && <p className="text-xs text-red-500 mt-2">{shotError}</p>}
                 {includeShot && shotUrl && !shotLoading && (
                   <div className="mt-2">
-                    <p className="text-[0.7rem] text-[#bbb] mb-1.5">Preview &mdash; this image appears above the button in the email.</p>
+                    <p className="text-[0.7rem] text-[#bbb] mb-1.5">Preview: this image appears above the button in the email.</p>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={shotUrl} alt="Screenshot preview" className="w-full rounded-lg border border-[#e5e5e5]" />
                     <button type="button" onClick={captureShot} className="mt-1.5 text-xs text-[#666] underline hover:text-[#1a1a1a]">

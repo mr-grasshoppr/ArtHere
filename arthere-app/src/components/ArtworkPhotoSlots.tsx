@@ -226,7 +226,7 @@ export function GalleryPhotoSlots({
             <span className="text-[0.7rem] text-[#bbb]">
               {hiddenImages.length > 0
                 ? `${hiddenImages.length} ${hiddenImages.length === 1 ? "piece" : "pieces"} not showing`
-                : "keep uploading — anything past the four above waits here"}
+                : "keep uploading. Anything past the four above waits here"}
             </span>
             {/* With the three slots full there was otherwise no way to add
                 a piece at all, which is its own kind of blocked. */}

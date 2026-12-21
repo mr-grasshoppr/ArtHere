@@ -221,7 +221,7 @@ export default function PlaceEditForm({
       if (!res.ok) throw new Error(data.error || 'failed');
       setArtists(prev => prev.map(x => (x.connectionId === a.connectionId ? { ...x, relationshipLabel: data.relationshipLabel } : x)));
     } catch (e) {
-      alert(e instanceof Error && e.message !== 'failed' ? e.message : "Couldn't save that title — please try again.");
+      alert(e instanceof Error && e.message !== 'failed' ? e.message : "Couldn't save that title. Please try again.");
     }
   }
 
@@ -233,7 +233,7 @@ export default function PlaceEditForm({
       if (!res.ok) throw new Error();
       setArtists((prev) => prev.filter((a) => a.connectionId !== connectionId));
     } catch {
-      alert("Couldn't remove that connection — please try again.");
+      alert("Couldn't remove that connection. Please try again.");
     }
     setRemovingConnectionId(null);
   }
@@ -430,7 +430,7 @@ export default function PlaceEditForm({
         <div className={LABEL}>Artists you support</div>
         <p className="text-[0.8rem] text-[#999] mb-5 max-w-[560px]">
           Search for artists who are already on Art Here and add them to your page. Not on Art Here yet? Invite them
-          below &mdash; once they join, you can add them here.
+          below. Once they join, you can add them here.
         </p>
         <PlaceArtistPicker
           connectedSlugs={artists.map(a => a.slug)}
@@ -471,7 +471,7 @@ export default function PlaceEditForm({
             })}
           </div>
           <p className="text-[0.7rem] text-[#ccc] mt-3">
-            These artists are connected to your page. If one doesn&rsquo;t belong, remove it — this can&rsquo;t be undone from here.
+            These artists are connected to your page. If one doesn&rsquo;t belong, remove it. This can&rsquo;t be undone from here.
           </p>
         </div>
       )}
@@ -550,7 +550,7 @@ export default function PlaceEditForm({
                   onClick={handleSubmitForReview}
                   disabled={submittingReview}
                   className="text-sm px-5 py-2.5 rounded-full border border-[#00ae7a]/40 bg-[#00ae7a]/10 text-[#00805a] hover:bg-[#00ae7a]/20 transition-colors disabled:opacity-50"
-                  title="Submitted — click to notify Art Here again after further changes"
+                  title="Submitted. Click to notify Art Here again after further changes"
                 >
                   {submittingReview ? 'Sending…' : '✓ Submitted'}
                 </button>

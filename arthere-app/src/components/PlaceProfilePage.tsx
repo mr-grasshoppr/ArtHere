@@ -93,7 +93,7 @@ export function PlaceProfilePage({ place, citySlug, cityDisplayName, focals, pre
 
       {!place.inDirectory && (
         <div className="bg-[#f062a4]/10 border-b border-[#f062a4]/25 text-[#a84573] text-[0.82rem] text-center py-2 px-4">
-          Preview — not yet live in the Community directory.
+          Preview: not yet live in the Community directory.
         </div>
       )}
 
@@ -134,7 +134,7 @@ export function PlaceProfilePage({ place, citySlug, cityDisplayName, focals, pre
               <blockquote className="italic border-l-2 border-[#ccc] pl-5 mb-[18px] text-[#888] text-[0.92rem]">
                 &ldquo;{place.quote}&rdquo;
                 {place.quoteAttribution && (
-                  <footer className="not-italic mt-1.5 text-[#aaa]">— {place.quoteAttribution}</footer>
+                  <footer className="not-italic mt-1.5 text-[#aaa]">{place.quoteAttribution}</footer>
                 )}
               </blockquote>
             )}

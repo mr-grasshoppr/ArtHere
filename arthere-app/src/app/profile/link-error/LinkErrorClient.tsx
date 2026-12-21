@@ -41,7 +41,7 @@ export default function LinkErrorClient({
 
         {sent ? (
           <p className="text-[0.95rem] text-[#1a1a1a]">
-            Check your inbox — a new link is on its way.
+            Check your inbox. A new link is on its way.
           </p>
         ) : (
           <div className="border border-[#f0f0f0] rounded-xl p-6 text-left">

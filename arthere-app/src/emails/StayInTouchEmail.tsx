@@ -13,7 +13,7 @@ export function StayInTouchEmail() {
         Looking forward to keeping you in the loop!
       </Text>
       <Text style={{ ...styles.footnote, textAlign: 'center', margin: '40px 0 0' }}>
-        &mdash; The Art Here Team
+        The Art Here Team
       </Text>
     </EmailLayout>
   );

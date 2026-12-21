@@ -98,7 +98,7 @@ export default async function Home() {
           </h1>
           <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
             <p className="max-w-[34rem] text-[1rem] lg:text-[1.15rem] text-white/90 font-light leading-[1.6]">
-              Art Here surfaces the art around you—and why it matters. Explore the{' '}
+              Art Here surfaces the art around you - and why it matters. Explore the{' '}
               <Link href={`${home}/map`} className="text-[#bdd349] font-normal underline underline-offset-[3px] decoration-1 hover:opacity-75 transition-opacity">map</Link>,{' '}
               <Link href={`${home}/map?view=network`} className="text-[#f96a9b] font-normal underline underline-offset-[3px] decoration-1 hover:opacity-75 transition-opacity">network</Link>,{' '}
               <Link href="/stories" className="text-[#07b26b] font-normal underline underline-offset-[3px] decoration-1 hover:opacity-75 transition-opacity">stories</Link>, and{' '}
@@ -119,9 +119,9 @@ export default async function Home() {
               <div className="sm:col-span-5"><Label>What We Do</Label></div>
               <div className="sm:col-span-7 text-[1.05rem] text-[#555] font-light leading-[1.85] [&>p]:mb-[18px] [&>p:last-child]:mb-0">
                 <p>
-                  Art Here makes local art ecosystems visible. Alongside residents&rsquo; stories, our
-                  interactive mapping tools and network graph show where artists are creating, who
-                  they&rsquo;re collaborating with, and the spaces that support them&mdash;so communities
+                  Art Here makes local art scenes visible. Alongside residents&rsquo; stories, our
+                  interactive maps and network graph show where artists are creating, who
+                  they&rsquo;re collaborating with, and the spaces that support them - so that communities
                   can easily see, celebrate, and back their own.
                 </p>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-2">

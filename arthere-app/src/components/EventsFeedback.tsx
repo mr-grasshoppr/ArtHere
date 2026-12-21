@@ -42,7 +42,7 @@ export function EventsFeedback({ citySlug }: { citySlug: string }) {
   }
 
   if (status === 'done') {
-    return <p className="text-[0.9rem] font-light text-white/80">Thank you — that helps us decide what to build next.</p>;
+    return <p className="text-[0.9rem] font-light text-white/80">Thank you. That helps us decide what to build next.</p>;
   }
 
   const field =

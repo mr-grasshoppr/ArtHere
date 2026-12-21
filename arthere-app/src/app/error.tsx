@@ -10,7 +10,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
           Something went wrong.
         </h1>
         <p className="text-[#666] font-light leading-[1.8] mb-8">
-          Sorry about that — please try again, or head back to the home page.
+          Sorry about that. Please try again, or head back to the home page.
           If it keeps happening, let us know at{' '}
           <a href="mailto:hello@artishere.org" className="underline underline-offset-[3px]">
             hello@artishere.org

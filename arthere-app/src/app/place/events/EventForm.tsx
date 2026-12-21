@@ -117,7 +117,7 @@ export default function EventForm({
           <label className={label} htmlFor="ev-source">Link to your event&rsquo;s &ldquo;source of truth&rdquo;</label>
           <input id="ev-source" type="text" inputMode="url" required autoFocus placeholder="https://" className={field} value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} />
           <p className="text-xs text-[#888] mt-2">
-            Paste the page you already keep up to date &mdash; your event page, Eventbrite, a flyer or PDF. We&rsquo;ll pull the
+            Paste the page you already keep up to date: your event page, Eventbrite, a flyer or PDF. We&rsquo;ll pull the
             event details and photo, and it will link back there. You&rsquo;ll review everything and approve it before your event
             is listed on Art Here.
           </p>
@@ -137,7 +137,7 @@ export default function EventForm({
     <form onSubmit={submit} className="flex flex-col gap-6">
       {imported && (
         <div className="rounded-lg bg-[#f7f6f3] border border-[#dedad4] px-4 py-3 text-sm text-[#555]">
-          We filled this in from your link. Please check each field &mdash; anything we couldn&rsquo;t find is left blank &mdash; then approve it below.
+          We filled this in from your link. Please check each field (anything we couldn&rsquo;t find is left blank), then approve it below.
         </div>
       )}
       <div>

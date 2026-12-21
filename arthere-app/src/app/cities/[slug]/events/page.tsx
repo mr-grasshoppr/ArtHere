@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const scope = await getCityScope(slug);
   if (!scope) return { title: 'Art Here' };
-  const title = `Events in ${scope.cityDisplayName} — Art Here`;
+  const title = `Events in ${scope.cityDisplayName} | Art Here`;
   return {
     title,
     description: `Shows and events shared by galleries, cafés and studios in ${scope.city.name} that support local artists.`,

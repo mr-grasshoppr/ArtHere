@@ -22,7 +22,7 @@ export function EventsPromptEmail({ name, link }: EventsPromptEmailProps) {
       <Text style={styles.paragraph}>Hi {name?.trim() || 'there'},</Text>
       <Text style={styles.paragraph}>
         If you have a show, opening, workshop or gathering coming up, we&rsquo;d love to share it on your Art Here
-        page &mdash; and there&rsquo;s no need to retype anything. Just paste a link to wherever you already share it
+        page, and there&rsquo;s no need to retype anything. Just paste a link to wherever you already share it
         (your event page, Eventbrite, a flyer or PDF). We&rsquo;ll pull in the name, dates and times, price, ages and
         photo, and you&rsquo;ll get to review and approve it before it&rsquo;s listed.
       </Text>
@@ -33,7 +33,7 @@ export function EventsPromptEmail({ name, link }: EventsPromptEmailProps) {
         </Button>
       </Section>
 
-      <Text style={styles.paragraph}>Nothing on the calendar right now? No worries &mdash; you can ignore this one.</Text>
+      <Text style={styles.paragraph}>Nothing on the calendar right now? No worries, you can ignore this one.</Text>
 
       <Hr style={styles.hr} />
 

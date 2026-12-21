@@ -439,7 +439,7 @@ export default function OnboardingForm({
           <div className="flex-1 min-w-[220px]">
             <p className="text-[0.72rem] font-semibold text-[#1a1a1a] mb-1 ml-1">Medium</p>
             <p className="text-[0.68rem] text-[#999] mb-2 ml-1">
-              A broad category — like Painting or Sculpture — not the specific materials or
+              A broad category, like Painting or Sculpture, not the specific materials or
               techniques you use.
             </p>
             <div className="flex flex-wrap gap-2 mb-2">
@@ -469,7 +469,7 @@ export default function OnboardingForm({
                 id="medium-other"
                 value={mediumOther}
                 onChange={e => setMediumOther(e.target.value)}
-                placeholder="A category, e.g. Printmaking — not a materials list"
+                placeholder="A category, e.g. Printmaking, not a materials list"
                 className={`${FIELD} text-sm mt-1`}
                 autoFocus
               />
@@ -496,7 +496,7 @@ export default function OnboardingForm({
         value={quote}
         onChange={(e) => setQuote(e.target.value)}
         rows={2}
-        placeholder="Optional — a short quote shown above your bio"
+        placeholder="Optional: a short quote shown above your bio"
         className={`${FIELD} leading-relaxed resize-none mb-4`}
       />
 
@@ -739,7 +739,7 @@ export default function OnboardingForm({
                 onClick={handleSubmitForReview}
                 disabled={submittingReview}
                 className="text-sm px-5 py-2.5 rounded-full border border-[#00ae7a]/40 bg-[#00ae7a]/10 text-[#00805a] hover:bg-[#00ae7a]/20 transition-colors disabled:opacity-50"
-                title="Submitted — click to notify Art Here again after further changes"
+                title="Submitted. Click to notify Art Here again after further changes"
               >
                 {submittingReview ? "Sending…" : "Submitted"}
               </button>
@@ -871,7 +871,7 @@ function VenueNameField({
             </button>
           ))}
           <div className="px-3 py-1.5 text-[0.72rem] text-[#bbb] border-t border-[#f0f0f0]">
-            Not listed? Keep typing — it&rsquo;ll be saved as text.
+            Not listed? Keep typing. It&rsquo;ll be saved as text.
           </div>
         </div>
       )}

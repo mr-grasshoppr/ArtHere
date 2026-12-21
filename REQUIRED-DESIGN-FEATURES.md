@@ -402,6 +402,22 @@ any row with an empty cell.
 
 ---
 
+## COPY: how the site's text is written
+
+**COPY-1. No em dashes in anything a visitor reads**: pages, forms, error
+messages, page titles and emails. They read as AI-written. Use a period,
+comma, colon or parentheses, or " - " where the supplied copy has one. Page
+titles use "Name | Art Here". Never convert a hyphen in supplied copy into an
+em dash.
+
+Not covered: code comments, admin screens, prototypes under `/concepts` and
+`/preview`, prompts sent to Claude, and text that artists and places wrote
+themselves.
+
+**Guarded by** [`arthere-app/src/lib/__tests__/no-em-dashes.test.ts`](arthere-app/src/lib/__tests__/no-em-dashes.test.ts).
+
+---
+
 ## PALETTE — the brand colors
 
 Three colors, taken from the statement-band artwork. Use these hex values

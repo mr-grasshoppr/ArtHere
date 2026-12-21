@@ -433,7 +433,7 @@ export function SurveyForm({ onSubmitted }: { onSubmitted?: () => void }) {
       setHistory(h => [...h, 'done']);
       onSubmitted?.();
     } catch {
-      setError('Something went wrong submitting your answers — please try again.');
+      setError('Something went wrong submitting your answers. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -754,7 +754,7 @@ export function SurveyForm({ onSubmitted }: { onSubmitted?: () => void }) {
           <Eyebrow>Almost Done</Eyebrow>
           <Question
             text="Email address"
-            hint="Required if you'd like to get involved or enter the raffle. We'll only use it to follow up — it won't be shared or connected to your survey answers."
+            hint="Required if you'd like to get involved or enter the raffle. We'll only use it to follow up. It won't be shared or connected to your survey answers."
           >
             <input
               type="email"

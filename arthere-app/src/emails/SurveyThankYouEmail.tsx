@@ -12,7 +12,7 @@ export function SurveyThankYouEmail() {
         interest in getting involved, we&rsquo;ll be in touch soon.
       </Text>
       <Text style={styles.paragraph}>
-        Your answers help us understand what local arts communities need — and how
+        Your answers help us understand what local arts communities need and how
         to better connect local artists with the neighbors, businesses, and organizations
         around them.
       </Text>
@@ -20,7 +20,7 @@ export function SurveyThankYouEmail() {
       <Hr style={styles.hr} />
 
       <Text style={{ ...styles.footnote, margin: 0 }}>
-        &mdash; The Art Here Team<br />
+        The Art Here Team<br />
         <a href="https://artishere.org" style={styles.footerLink}>
           artishere.org
         </a>

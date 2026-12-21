@@ -8,7 +8,7 @@ import { cityNavFor } from '@/lib/city-nav';
 import SubmitEventForm from './SubmitEventForm';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Share an event — Art Here', robots: { index: false } };
+export const metadata: Metadata = { title: 'Share an event | Art Here', robots: { index: false } };
 
 export default async function SubmitEventPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -34,7 +34,7 @@ export default async function SubmitEventPage({ params }: { params: Promise<{ sl
         <h1 className="text-2xl font-semibold mb-1">Share your event!</h1>
         <p className="text-sm text-[#888] mb-4">Tell us about what&rsquo;s happening, and we&rsquo;ll add your event to the local Art Here events page.</p>
         <p className="text-sm text-[#555] mb-8 rounded-lg bg-[#f7f6f3] border border-[#dedad4] px-4 py-3">
-          Art Here events are about <strong className="font-semibold">supporting local artists</strong>{' '}&mdash; shows, openings,
+          Art Here events are about <strong className="font-semibold">supporting local artists</strong>: shows, openings,
           workshops, markets and gatherings that feature, serve or pay local artists.
         </p>
         <SubmitEventForm places={places} artistNames={artists.map(a => a.name)} eventsHref={`/cities/${slug}/events`} />

@@ -9,7 +9,7 @@ const PANELS = [
   {
     tag: 'Map',
     title: 'On the map',
-    text: 'Slide the timeline and pins light up wherever something is on — today, this weekend, this month. Spot the neighborhoods that are buzzing and find what’s near you.',
+    text: 'Slide the timeline and pins light up wherever something is on: today, this weekend, this month. Spot the neighborhoods that are buzzing and find what’s near you.',
     src: '/images/happenings-timeline-map.mp4',
     poster: '/images/happenings-preview-map.jpg',
     label: 'Sliding the happenings timeline on the Portland map: pins light up where something is on',

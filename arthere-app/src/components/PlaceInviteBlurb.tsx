@@ -16,7 +16,7 @@ export function PlaceInviteBlurb() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      alert("Couldn't copy automatically — select the blurb and copy it manually.");
+      alert("Couldn't copy automatically. Select the blurb and copy it manually.");
     }
   }
 

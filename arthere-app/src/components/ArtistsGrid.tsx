@@ -25,7 +25,7 @@ export function ArtistsGrid({ artists, citySlug }: Props) {
   if (artists.length === 0) {
     return (
       <div className="max-w-[1400px] mx-auto px-5 sm:px-10 py-16 text-center text-[#888]">
-        No artists to show yet — check back soon.
+        No artists to show yet. Check back soon.
       </div>
     );
   }
