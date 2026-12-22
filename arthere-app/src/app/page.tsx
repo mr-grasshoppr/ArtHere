@@ -56,7 +56,7 @@ export default async function Home() {
     { title: 'Mapping', kicker: 'Places & networks', tone: 'chartreuse', status: 'Live', href: `${home}/map?view=network`, cta: 'Explore the map',
       media: { kind: 'gif', src: '/images/mapping-demo.gif', pos: 'center top' },
       body: 'A map and network of the people, places, and organizations that make art happen near you.' },
-    { title: 'Storytelling', kicker: 'Local Art Stories', tone: 'pink', status: 'Live', href: '/stories', cta: 'Watch the stories',
+    { title: 'Impact Stories', kicker: 'Local Art Stories', tone: 'pink', status: 'Live', href: '/stories', cta: 'Watch the stories',
       media: { kind: 'photo', src: '/images/Community_voices_MD.webp', pos: 'center' },
       body: 'In collaboration with partners, we tell video stories about the impact of the arts, grounded in our community-based research.' },
     { title: 'Events', kicker: 'Happenings', tone: 'ink', status: 'Coming soon', href: `${home}/events`, cta: 'Learn more',
