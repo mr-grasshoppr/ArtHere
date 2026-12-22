@@ -290,7 +290,7 @@ export default function OrgEditor({
           />
           <label className="mt-2 flex items-center gap-2 text-sm text-[#444]">
             <input type="checkbox" checked={showOnMap} onChange={(e) => setShowOnMap(e.target.checked)} />
-            Show {locations.length > 1 ? "a pin for each location" : "a pin for this place"} on the city map
+            Show {locations.length > 1 ? "a pin for each location" : "a pin for this place"} on the city map and its page
           </label>
         </div>
       </section>

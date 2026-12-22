@@ -62,6 +62,7 @@ export default async function PlacePage({
       },
       listedArtists: { orderBy: { sortOrder: 'asc' } },
       links: { orderBy: { sortOrder: 'asc' } },
+      locations: { orderBy: { sortOrder: 'asc' } },
       city: true,
     },
   });

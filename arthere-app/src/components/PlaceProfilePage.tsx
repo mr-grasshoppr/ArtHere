@@ -1,12 +1,14 @@
 import { DEFAULT_OBJECT_POSITION, PLACE_HERO_OBJECT_POSITION } from '@/lib/focal-style';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import type { Place, ArtistPlace, Artist, PlaceLink, PlaceListedArtist, PlaceRelationship } from '@prisma/client';
+import type { Place, ArtistPlace, Artist, PlaceLink, PlaceListedArtist, PlaceLocation, PlaceRelationship } from '@prisma/client';
 import { NavBar } from '@/components/NavBar';
 import { cityNavFor } from '@/lib/city-nav';
 import { SiteFooter } from '@/components/SiteFooter';
 import { TechSupportLink } from '@/components/TechSupportLink';
 import { FadeImage } from '@/components/FadeImage';
+import { PlaceMiniMap } from '@/components/PlaceMiniMap';
+import { miniMapPins } from '@/lib/place-pins';
 import { PhotoCredit } from '@/components/PhotoCredit';
 import { Lightbox } from '@/components/Lightbox';
 import { PLACE_RELATIONSHIP_ORDER, RELATIONSHIP_LABELS, linkTypeLabel } from '@/lib/artist-options';
@@ -18,6 +20,7 @@ export type PlaceWithArtists = Place & {
   artists: (ArtistPlace & { artist: Artist })[];
   links: PlaceLink[];
   listedArtists: PlaceListedArtist[];
+  locations: PlaceLocation[];
 };
 
 interface Props {
@@ -42,6 +45,7 @@ interface Props {
  * /cities/[slug]/places/[placeSlug] so the two routes can't drift apart.
  */
 export function PlaceProfilePage({ place, citySlug, cityDisplayName, focals, preview, events, carouselEvents }: Props) {
+  const pins = miniMapPins(place);
   const metaParts = [place.neighborhood].filter(Boolean) as string[];
   // Auto-detected focal point per image, falling back to center.
   const styleOf = (url: string, fallback: CSSProperties = { objectPosition: DEFAULT_OBJECT_POSITION }) =>
@@ -184,6 +188,20 @@ export function PlaceProfilePage({ place, citySlug, cityDisplayName, focals, pre
         <div className={`max-w-[980px] mx-auto px-5 sm:px-10 pb-10 ${place.galleryImages.length > 0 ? '-mt-7' : 'pt-3'}`}>
           <PhotoCredit name={place.name} />
         </div>
+      )}
+
+      {/* Mini-map: only for places with an exact address that show on the city map */}
+      {pins.length > 0 && (
+        <section className="max-w-[980px] mx-auto px-5 sm:px-10 pb-10">
+          <div className="text-[0.82rem] font-medium uppercase tracking-[0.18em] text-[#555] mb-4">
+            {pins.length > 1 ? 'Locations' : 'Location'}
+          </div>
+          <PlaceMiniMap
+            name={place.name}
+            pins={pins}
+            fullMapHref={citySlug ? `/cities/${citySlug}/map` : undefined}
+          />
+        </section>
       )}
 
       {/* Events — plain upcoming grid, or the upcoming + past carousel when available */}

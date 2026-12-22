@@ -61,6 +61,7 @@ export default async function CityPlacePage({
         },
         listedArtists: { orderBy: { sortOrder: 'asc' } },
         links: { orderBy: { sortOrder: 'asc' } },
+        locations: { orderBy: { sortOrder: 'asc' } },
       },
     }),
     prisma.city.findUnique({ where: { slug: citySlug } }),

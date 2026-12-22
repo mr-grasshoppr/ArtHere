@@ -337,7 +337,7 @@ export default function PlaceEditForm({
         <p className="text-[0.65rem] text-[#ccc] mt-1 mb-3">Street address{locations.length > 1 ? 'es' : ''}</p>
         <label className="flex items-center gap-2 text-[0.8rem] text-[#555]">
           <input type="checkbox" checked={showOnMap} onChange={e => setShowOnMap(e.target.checked)} />
-          Show {locations.length > 1 ? 'a pin for each of our locations' : 'a pin for us'} on the city map
+          Show {locations.length > 1 ? 'a pin for each of our locations' : 'a pin for us'} on the city map and our page
         </label>
       </div>
 
