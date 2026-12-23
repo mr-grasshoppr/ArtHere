@@ -62,7 +62,7 @@ export function PlaceProfilePage({ place, citySlug, cityDisplayName, focals, pre
   const affiliation = (relationship: PlaceRelationship, custom: string | null) =>
     custom?.trim() || (relationship === 'OTHER' ? null : relationship === 'IN_SHOP' ? 'In shop' : RELATIONSHIP_LABELS[relationship]);
   // An artist can hold several roles here (student, then member, then
-  // instructor…): one tile, with every role listed under the name.
+  // instructor…): one entry, with every role listed after the name.
   const artistEntries = (() => {
     const byArtist = new Map<string, { key: string; name: string; artist: Artist; labels: string[] }>();
     for (const relationship of PLACE_RELATIONSHIP_ORDER) {
@@ -190,20 +190,6 @@ export function PlaceProfilePage({ place, citySlug, cityDisplayName, focals, pre
         </div>
       )}
 
-      {/* Mini-map: only for places with an exact address that show on the city map */}
-      {pins.length > 0 && (
-        <section className="max-w-[980px] mx-auto px-5 sm:px-10 pb-10">
-          <div className="text-[0.82rem] font-medium uppercase tracking-[0.18em] text-[#555] mb-4">
-            {pins.length > 1 ? 'Locations' : 'Location'}
-          </div>
-          <PlaceMiniMap
-            name={place.name}
-            pins={pins}
-            fullMapHref={citySlug ? `/cities/${citySlug}/map` : undefined}
-          />
-        </section>
-      )}
-
       {/* Events — plain upcoming grid, or the upcoming + past carousel when available */}
       {!(carouselEvents && carouselEvents.length > 0) && events && events.length > 0 && (
         <section className="bg-[#f7f6f3] mt-10">
@@ -235,35 +221,33 @@ export function PlaceProfilePage({ place, citySlug, cityDisplayName, focals, pre
       {artistEntries.length > 0 && (
         <section className="max-w-[980px] mx-auto px-5 sm:px-10 pt-4 pb-10">
           <div className="text-[0.82rem] font-medium uppercase tracking-[0.18em] text-[#555] mb-8">Artists here</div>
-          <div className="flex flex-wrap gap-x-6 gap-y-6 items-start">
-              {artistEntries.flatMap(e => {
-                const photo = e.artist.bioPhotoUrl ?? e.artist.heroImageUrl;
-                return [
-                  <Link
-                    key={e.key}
-                    href={artistHref(e.artist.slug)}
-                    className="group flex flex-col items-center w-[104px] text-center"
-                  >
-                    <span className="relative block w-[84px] h-[84px] rounded-full overflow-hidden bg-[#f4f4f0]">
-                      {photo && (
-                        <FadeImage
-                          src={photo}
-                          alt={e.name}
-                          fill
-                          sizes="84px"
-                          className="object-cover group-hover:scale-[1.05]"
-                          style={styleOf(photo)}
-                        />
-                      )}
-                    </span>
-                    <span className="mt-1.5 text-[0.75rem] text-[#666] leading-snug group-hover:text-[#1a1a1a] transition-colors">
-                      {e.name}
-                    </span>
-                    {e.label && <span className="text-[0.68rem] text-[#bbb] font-light leading-snug">{e.label}</span>}
-                  </Link>,
-                ];
-              })}
+          <div className="flex flex-wrap gap-x-6 gap-y-2 items-baseline">
+            {artistEntries.map(e => (
+              <div key={e.key} className="text-[0.85rem]">
+                <Link
+                  href={artistHref(e.artist.slug)}
+                  className="text-[#666] underline underline-offset-4 decoration-[#ccc] hover:decoration-[#1a1a1a] transition-colors"
+                >
+                  {e.name}
+                </Link>
+                {e.label && <span className="text-[#bbb] font-light"> · {e.label}</span>}
+              </div>
+            ))}
           </div>
+        </section>
+      )}
+
+      {/* Mini-map, last on the page: only for places with an exact address that show on the city map */}
+      {pins.length > 0 && (
+        <section className="max-w-[980px] mx-auto px-5 sm:px-10 pt-4 pb-10">
+          <div className="text-[0.82rem] font-medium uppercase tracking-[0.18em] text-[#555] mb-4">
+            {pins.length > 1 ? 'Locations' : 'Location'}
+          </div>
+          <PlaceMiniMap
+            name={place.name}
+            pins={pins}
+            fullMapHref={citySlug ? `/cities/${citySlug}/map` : undefined}
+          />
         </section>
       )}
 

@@ -77,7 +77,6 @@ export default async function CityPlacePage({
   const focals = await getFocalStyles([
     place.heroImageUrl,
     ...place.galleryImages,
-    ...place.artists.map(r => r.artist.bioPhotoUrl ?? r.artist.heroImageUrl),
   ]);
 
   return (

@@ -119,7 +119,7 @@ export function PlaceMiniMap({
       {fullMapHref && (
         <Link
           href={fullMapHref}
-          className="absolute bottom-3 right-3 z-10 rounded-full bg-white px-4 py-2 text-[0.82rem] font-medium leading-none text-[#1a1a1a] shadow-md transition-colors hover:bg-[#1a1a1a] hover:text-white"
+          className="absolute bottom-3 right-3 z-10 rounded-full bg-[#bdd349] px-3 py-1.5 text-[0.75rem] font-medium leading-none text-[#1a1a1a] shadow-md transition-colors hover:bg-[#1a1a1a] hover:text-white"
         >
           See full map
         </Link>

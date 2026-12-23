@@ -79,7 +79,6 @@ export default async function PlacePage({
   const focals = await getFocalStyles([
     place.heroImageUrl,
     ...place.galleryImages,
-    ...place.artists.map(r => r.artist.bioPhotoUrl ?? r.artist.heroImageUrl),
   ]);
 
   const indexable = place.inDirectory && !place.isArchived;
