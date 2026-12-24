@@ -8,14 +8,23 @@ export async function POST(req: NextRequest) {
   const limited = rateLimit(req, 'magic-link', { limit: 5, windowSeconds: 600 });
   if (limited) return limited;
 
-  let body: { email?: string };
+  let body: { email?: string; newsletterToken?: string };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ ok: true });
   }
 
-  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : null;
+  let email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : null;
+  // From the newsletter's "Update your profile" button: the token stands in
+  // for the address it was sent to, and the link still only goes there.
+  if (!email && typeof body.newsletterToken === 'string' && body.newsletterToken) {
+    const recipient = await prisma.newsletterRecipient.findUnique({
+      where: { unsubToken: body.newsletterToken },
+      select: { email: true },
+    });
+    email = recipient?.email ?? null;
+  }
   if (!email) return NextResponse.json({ ok: true });
 
   const user = await prisma.user.findUnique({

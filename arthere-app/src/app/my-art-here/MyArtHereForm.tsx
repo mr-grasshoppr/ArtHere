@@ -6,8 +6,10 @@ import Link from 'next/link';
 const INPUT = 'w-full px-4 py-3 rounded-lg border border-[#e5e5e5] text-[0.95rem] text-[#1a1a1a] placeholder-[#bbb] focus:outline-none focus:border-[#1a1a1a] transition-colors bg-white';
 const BTN_PRIMARY = 'w-full px-6 py-3 rounded-full bg-[#1a1a1a] text-white text-[0.9rem] font-medium transition-opacity hover:opacity-80 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer';
 
-export function MyArtHereForm() {
+/** newsletterToken: arrived from their own newsletter, so we already know where to send the link. */
+export function MyArtHereForm({ newsletterToken }: { newsletterToken?: string }) {
   const [email, setEmail] = useState('');
+  const [oneTap, setOneTap] = useState(!!newsletterToken);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'sent'>('idle');
 
   async function handleSubmit(e: React.FormEvent) {
@@ -17,7 +19,7 @@ export function MyArtHereForm() {
       await fetch('/api/magic-link/request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+        body: JSON.stringify(oneTap ? { newsletterToken } : { email: email.trim().toLowerCase() }),
       });
       setStatus('sent');
     } catch {
@@ -40,7 +42,7 @@ export function MyArtHereForm() {
           <button
             type="button"
             className="underline underline-offset-[3px] hover:text-[#555] transition-colors"
-            onClick={() => { setStatus('idle'); setEmail(''); }}
+            onClick={() => { setStatus('idle'); setEmail(''); setOneTap(false); }}
           >
             Try again
           </button>
@@ -50,6 +52,32 @@ export function MyArtHereForm() {
           </Link>.
         </p>
       </div>
+    );
+  }
+
+  if (oneTap) {
+    return (
+      <form onSubmit={handleSubmit}>
+        <h1 className="font-heading text-[2rem] font-bold tracking-[-0.02em] leading-[1.2] mb-5">
+          Update your profile
+        </h1>
+        <p className="text-[1rem] text-[#555] font-light leading-[1.8] mb-8">
+          We&rsquo;ll send a secure link to the email address that got our newsletter.
+          Open it to go straight to your profile, no password needed.
+        </p>
+        <button type="submit" disabled={status === 'submitting'} className={BTN_PRIMARY}>
+          {status === 'submitting' ? 'Sending…' : 'Email me my link'}
+        </button>
+        <p className="mt-6 text-[0.88rem] text-[#999]">
+          <button
+            type="button"
+            className="underline underline-offset-[3px] hover:text-[#555] transition-colors"
+            onClick={() => setOneTap(false)}
+          >
+            Use a different email
+          </button>
+        </p>
+      </form>
     );
   }
 

@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   const body = parseBody(stayInTouchSchema, raw);
   if (!body) return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
 
-  const { email, website } = body;
+  const { email, website, shareCode } = body;
 
   // Honeypot: the visible form never fills this field — bots do.
   if (website?.trim()) return NextResponse.json({ ok: true });
@@ -28,8 +28,13 @@ export async function POST(req: NextRequest) {
 
   await prisma.newsletterSignup.upsert({
     where: { email: submitterEmail },
-    create: { email: submitterEmail },
+    create: { email: submitterEmail, ...(shareCode ? { source: 'share', shareCode } : {}) },
     update: {},
+  });
+  // Signing up again is a fresh yes, so it undoes an earlier unsubscribe (but
+  // never a bounce or a spam complaint).
+  await prisma.emailSuppression.deleteMany({
+    where: { email: submitterEmail.toLowerCase(), reason: 'unsubscribed' },
   });
 
   const { html } = await renderEmail(React.createElement(StayInTouchEmail));

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-export function StayInTouchForm() {
+export function StayInTouchForm({ shareCode }: { shareCode?: string } = {}) {
   const [email, setEmail] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'error'>('idle');
@@ -14,7 +14,7 @@ export function StayInTouchForm() {
       const res = await fetch('/api/stay-in-touch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, website: honeypot }),
+        body: JSON.stringify({ email, website: honeypot, shareCode }),
       });
       if (!res.ok) throw new Error();
       setStatus('sent');

@@ -695,9 +695,102 @@ model NewsletterSignup {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
   email     String   @unique
+  name      String?
+  // "homepage" (the sign-up form), "share" (signed up from a shared
+  // newsletter) or "contact" (added by an admin from their own contacts).
+  source    String   @default("homepage")
+  // How the admin knows them, from the contacts file. Never shown publicly.
+  note      String?
+  // Whose share link brought them, when source is "share".
+  shareCode String?
   // Mirrors SurveyResponse.isTest — lets an admin flag a signup as their own
   // test/QA data so it stops appearing in Contact Tracking.
   isTest    Boolean  @default(false)
+}
+
+// One newsletter issue. The content lives in src/newsletters/<slug>.json.
+model NewsletterCampaign {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  slug      String   @unique
+  subject   String
+  sentBy    String
+
+  recipients NewsletterRecipient[]
+}
+
+// One row per person per issue: the send queue, and the join between a person
+// and what Resend reports about their copy. The unique pair is what makes
+// re-running a send safe.
+model NewsletterRecipient {
+  id            String             @id @default(cuid())
+  campaignId    String
+  campaign      NewsletterCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  // Lowercased.
+  email         String
+  name          String?
+  // Why they're on the list: artist, place, homepage, survey, share, contact.
+  sources       String[]
+  // "queued" | "sending" | "sent" | "failed" | "skipped" (unsubscribed since)
+  status        String             @default("queued")
+  // The API call this row went out in; also its idempotency key at Resend.
+  batchId       String?
+  batchAt       DateTime?
+  resendEmailId String?            @unique
+  error         String?
+  sentAt        DateTime?
+  // Goes in this person's "Share this newsletter" link.
+  shareCode     String             @unique
+  // Goes in their unsubscribe link: random, so it can't be guessed, and it
+  // keeps the address itself out of the URL.
+  unsubToken    String             @unique
+
+  @@unique([campaignId, email])
+  @@index([status, sentAt])
+}
+
+// Raw log of what Resend's webhook reports (newsletters only).
+model EmailEvent {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  // The webhook delivery id. Retries repeat it, so unique = no double counting.
+  svixId         String   @unique
+  // "email.sent", "email.delivered", "email.opened", "email.clicked", ...
+  eventType      String
+  occurredAt     DateTime
+  resendEmailId  String
+  recipientEmail String
+  // NewsletterCampaign.id, or "test" for test sends.
+  campaignId     String
+  subject        String?
+  clickedUrl     String?
+  userAgent      String?
+  // Bounce or failure reason.
+  detail         String?
+
+  @@index([campaignId, eventType])
+  @@index([recipientEmail])
+  @@index([resendEmailId])
+}
+
+// Addresses the newsletter must never go to, whatever list they are on.
+model EmailSuppression {
+  // Lowercased.
+  email     String   @id
+  createdAt DateTime @default(now())
+  // "unsubscribed" | "bounced" | "complained"
+  reason    String
+}
+
+// A visit to a newsletter's web page through someone's share link. Holds the
+// sharer's code only, nothing about the visitor.
+model NewsletterShareVisit {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  slug      String
+  shareCode String
+
+  @@index([slug, shareCode])
 }
 
 // ─── Admin Notes ──────────────────────────────────────────────────────────────

@@ -123,7 +123,8 @@ export async function getContacts(): Promise<Contact[]> {
       orderBy: { createdAt: "asc" },
     }),
     prisma.contactSubmission.findMany({ orderBy: { createdAt: "asc" } }),
-    prisma.newsletterSignup.findMany({ orderBy: { createdAt: "asc" } }),
+    // Contacts the admin added to the newsletter themselves never signed up.
+    prisma.newsletterSignup.findMany({ where: { source: { not: "contact" } }, orderBy: { createdAt: "asc" } }),
     prisma.outreachRecipient.findMany({
       include: { message: true },
       orderBy: { message: { createdAt: "desc" } },

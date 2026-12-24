@@ -86,6 +86,7 @@ export const contactSchema = z
 export const stayInTouchSchema = z
   .object({
     email: z.string().min(3).max(254),
+    shareCode: z.string().max(40).nullish(), // set when signing up from a shared newsletter
     website: z.string().max(500).nullish(), // honeypot
   })
   .loose();
