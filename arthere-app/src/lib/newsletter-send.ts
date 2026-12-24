@@ -57,7 +57,9 @@ export function buildEmail(
 
 export async function sendTest(n: Newsletter, email: string, o: SendOptions) {
   const mail = buildEmail(n, { email, unsubToken: 'test', shareCode: 'test' }, TEST_CAMPAIGN_ID, o);
-  const { error } = await o.resend.emails.send({ ...mail, subject: `[Test] ${mail.subject}` });
+  // The time keeps Gmail from threading tests and hiding repeats as "quoted text".
+  const time = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  const { error } = await o.resend.emails.send({ ...mail, subject: `[Test ${time}] ${mail.subject}` });
   if (error) throw new Error(error.message);
 }
 
