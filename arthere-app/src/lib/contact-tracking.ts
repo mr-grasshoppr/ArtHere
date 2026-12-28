@@ -53,12 +53,12 @@ const CONTACT_INTENT_INTEREST: Record<string, string> = {
   invite: INTEREST_INVITE,
 };
 
-export type ContactSource = "survey" | "contact form" | "newsletter";
+export type ContactSource = "survey" | "contact form" | "newsletter" | "added by you";
 
 export interface ContactTouch {
   source: ContactSource;
   at: string;
-  /** The contact form's free-text message; absent for the other sources. */
+  /** The contact form's free-text message, or the admin's own note about someone they added. */
   message?: string | null;
   interests: string[];
   /** Whether the underlying row (survey response / submission / signup) is flagged as test data. */
@@ -98,7 +98,8 @@ function normalizeEmail(value: string | null | undefined): string | null {
 
 /**
  * One row per email address, merging survey involvement answers, website
- * contact-form submissions, newsletter signups, and any outreach already sent.
+ * contact-form submissions, newsletter signups, people the admin added from
+ * their own contacts, and any outreach already sent.
  *
  * Purely derived — nothing here writes to SurveyResponse or
  * ContactSubmission, so the Survey and Contacts tabs are unaffected and this
@@ -123,8 +124,7 @@ export async function getContacts(): Promise<Contact[]> {
       orderBy: { createdAt: "asc" },
     }),
     prisma.contactSubmission.findMany({ orderBy: { createdAt: "asc" } }),
-    // Contacts the admin added to the newsletter themselves never signed up.
-    prisma.newsletterSignup.findMany({ where: { source: { not: "contact" } }, orderBy: { createdAt: "asc" } }),
+    prisma.newsletterSignup.findMany({ orderBy: { createdAt: "asc" } }),
     prisma.outreachRecipient.findMany({
       include: { message: true },
       orderBy: { message: { createdAt: "desc" } },
@@ -199,12 +199,20 @@ export async function getContacts(): Promise<Contact[]> {
   for (const s of signups) {
     const email = normalizeEmail(s.email);
     if (!email) continue;
-    addTouch(email, {
-      source: "newsletter",
-      at: s.createdAt.toISOString(),
-      interests: [INTEREST_NEWS],
-      isTest: s.isTest,
-    });
+    // Contacts the admin added themselves never signed up, so they carry the
+    // admin's note and no stated interest.
+    const added = s.source === "contact";
+    addTouch(
+      email,
+      {
+        source: added ? "added by you" : "newsletter",
+        at: s.createdAt.toISOString(),
+        message: added ? s.note : null,
+        interests: added ? [] : [INTEREST_NEWS],
+        isTest: s.isTest,
+      },
+      s.name
+    );
   }
 
   for (const r of outreach) {

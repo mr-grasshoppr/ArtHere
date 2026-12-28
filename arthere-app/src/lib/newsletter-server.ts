@@ -93,7 +93,11 @@ export interface ImportResult {
   error?: string;
 }
 
-/** Adds people from a contacts CSV. Never re-adds anyone who unsubscribed. */
+/**
+ * Adds people from a contacts CSV. Never re-adds anyone who unsubscribed.
+ * Someone already on the list as an artist, place or survey reader is saved
+ * too, so they show up in Contact Tracking; each person still gets one copy.
+ */
 export async function importContacts(csv: string, apply: boolean): Promise<ImportResult> {
   const { contacts, badRows, error } = readContacts(csv);
   if (error) return { added: 0, alreadyListed: 0, suppressed: 0, badRows, error };
@@ -104,10 +108,12 @@ export async function importContacts(csv: string, apply: boolean): Promise<Impor
   ]);
   const listed = new Set([...audience.map((a) => a.email), ...signups.map((s) => s.email.toLowerCase())]);
   const stop = new Set(blocked.map((b) => b.email));
+  const saved = new Set(signups.map((s) => s.email.toLowerCase()));
   const fresh = contacts.filter((c) => !stop.has(c.email) && !listed.has(c.email));
-  if (apply && fresh.length) {
+  const toSave = contacts.filter((c) => !stop.has(c.email) && !saved.has(c.email));
+  if (apply && toSave.length) {
     await prisma.newsletterSignup.createMany({
-      data: fresh.map((c) => ({ ...c, source: 'contact' })),
+      data: toSave.map((c) => ({ ...c, source: 'contact' })),
       skipDuplicates: true,
     });
   }

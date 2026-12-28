@@ -15,14 +15,16 @@ const SOURCE_STYLE: Record<string, string> = {
   survey: "bg-[#00ae7a]/10 text-[#00805a]",
   "contact form": "bg-[#f062a4]/10 text-[#a84573]",
   newsletter: "bg-[#f3f3f0] text-[#777]",
+  "added by you": "bg-[#1a1a1a]/[0.08] text-[#444]",
 };
 
 const SOURCE_LABELS: Record<ContactSource, string> = {
   survey: "Survey",
   "contact form": "Contact form",
   newsletter: "Newsletter",
+  "added by you": "Added by you",
 };
-const SOURCE_ORDER: ContactSource[] = ["survey", "contact form", "newsletter"];
+const SOURCE_ORDER: ContactSource[] = ["survey", "contact form", "newsletter", "added by you"];
 
 function fmt(iso: string) {
   if (!iso) return "";
