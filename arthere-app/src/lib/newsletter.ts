@@ -163,8 +163,10 @@ export function htmlToText(html: string): string {
       .replace(/<(head|style|script|title)\b[\s\S]*?<\/\1>/gi, '')
       // A heading or line made only of pictures becomes its first picture's alt text.
       .replace(/<(h[1-3]|p)\b[^>]*>(?:\s*<(?!\/\1>)[^>]*>)+\s*<\/\1>/gi, (block) => `${block.match(/\balt="([^"]+)"/)?.[1] ?? ''}\n`)
-      .replace(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href: string, inner: string) => {
-        const label = inner.replace(/<[^>]+>/g, '').trim();
+      .replace(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (tag, href: string, inner: string) => {
+        // Buttons are pictures, so their words are in the alt text.
+        const alt = tag.startsWith('<a class="btn"') ? inner.match(/\balt="([^"]+)"/)?.[1] : '';
+        const label = inner.replace(/<[^>]+>/g, '').trim() || alt;
         return label ? `${label} (${href})` : '';
       })
       .replace(/<br\s*\/?>|<\/(p|h\d|tr|li|div|td)>/gi, '\n')
@@ -216,8 +218,9 @@ export function normalizeUrl(url: string): string {
   try {
     const u = new URL(url);
     if (u.pathname.startsWith('/newsletter/')) return `${u.host}${u.pathname} (${u.searchParams.has('from') ? 'sign up' : 'share'})`;
+    const link = u.searchParams.get('utm_content');
     for (const k of [...u.searchParams.keys()]) if (/^utm_|^me$|^from$|^nl$/.test(k)) u.searchParams.delete(k);
-    return `${u.host.replace(/^www\./, '')}${u.pathname.replace(/\/$/, '')}${u.search}` || u.host;
+    return `${u.host.replace(/^www\./, '')}${u.pathname.replace(/\/$/, '')}${u.search}${link ? ` (${link.replace(/-/g, ' ')})` : ''}`;
   } catch {
     return url;
   }

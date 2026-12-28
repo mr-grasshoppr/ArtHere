@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { StayInTouchForm } from '@/components/StayInTouchForm';
+import { classifyHref } from '@/lib/analytics';
+import { track } from '@/lib/analytics-client';
 
 interface Props {
   slug: string;
@@ -9,6 +11,13 @@ interface Props {
   html: string;
   me?: string;
   from?: string;
+}
+
+/** Clicks inside the framed email, which the site-wide tracker can't see. */
+function trackFrameClick(e: Event) {
+  const a = (e.target as Element | null)?.closest?.('a[href]');
+  const dest = a && classifyHref(a.getAttribute('href') ?? '', window.location.origin);
+  if (dest) track({ type: 'click', kind: dest.kind, targetId: dest.targetId, meta: { webLink: a.getAttribute('data-link') ?? 'other' } });
 }
 
 export function NewsletterWebView({ slug, subject, html, me, from }: Props) {
@@ -48,6 +57,7 @@ export function NewsletterWebView({ slug, subject, html, me, from }: Props) {
       watch = new ResizeObserver(() => setHeight(body.scrollHeight));
       watch.observe(body);
       setHeight(body.scrollHeight);
+      body.addEventListener('click', trackFrameClick, true); // adding it twice is a no-op
     };
     attach();
     el.addEventListener('load', attach);

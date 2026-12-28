@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { trackForm } from '@/lib/analytics-client';
 
 import {
   OTHER,
@@ -346,6 +347,7 @@ export function SurveyForm({ onSubmitted }: { onSubmitted?: () => void }) {
       if (res.ok) {
         const data = await res.json();
         setDraftId(data.id);
+        trackForm('survey started');
         setDraftToken(data.draftToken ?? null);
       }
     }

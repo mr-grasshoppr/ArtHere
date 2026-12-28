@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
       // The "network" tab became one view of the "map" tab — keep old
       // bookmarks and shared links landing on the same graph.
       { source: "/cities/:slug/network", destination: "/cities/:slug/map?view=network", permanent: true },
+      // The 2026 newsletter's first address. Test copies already emailed point
+      // at the old page and pictures.
+      { source: "/newsletter/year-in-review", destination: "/newsletter/2026-in-review", permanent: true },
+      { source: "/newsletters/year-in-review/:file", destination: "/newsletters/2026-in-review/:file", permanent: true },
     ];
   },
   images: {

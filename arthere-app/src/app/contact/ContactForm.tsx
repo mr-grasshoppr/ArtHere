@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { trackForm } from '@/lib/analytics-client';
 
 const INTENTS: Record<string, { greeting: string; opening: string }> = {
   featured: {
@@ -59,6 +60,7 @@ export function ContactForm() {
       });
       if (!res.ok) throw new Error();
       setStatus('sent');
+      trackForm('contact message');
     } catch {
       setStatus('error');
     }

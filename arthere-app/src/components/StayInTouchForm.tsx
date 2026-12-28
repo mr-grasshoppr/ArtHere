@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { trackForm } from '@/lib/analytics-client';
 
 export function StayInTouchForm({ shareCode }: { shareCode?: string } = {}) {
   const [email, setEmail] = useState('');
@@ -18,6 +19,7 @@ export function StayInTouchForm({ shareCode }: { shareCode?: string } = {}) {
       });
       if (!res.ok) throw new Error();
       setStatus('sent');
+      trackForm('newsletter sign-up');
     } catch {
       setStatus('error');
     }

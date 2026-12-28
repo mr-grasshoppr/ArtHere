@@ -58,7 +58,9 @@ export function AnalyticsTracker() {
         }
         return;
       }
-      if (dest) track({ type: 'click', kind: dest.kind, targetId: dest.targetId });
+      // Newsletter links are named, so two links to one page can be told apart.
+      const webLink = el.dataset.link;
+      if (dest) track({ type: 'click', kind: dest.kind, targetId: dest.targetId, meta: webLink ? { webLink } : null });
     }
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);

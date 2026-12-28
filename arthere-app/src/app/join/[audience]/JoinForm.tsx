@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { trackForm } from '@/lib/analytics-client';
 import type { JoinAudience } from '@/lib/join-audiences';
 
 const INPUT = 'w-full px-4 py-3 rounded-lg border border-[#e5e5e5] text-[0.95rem] text-[#1a1a1a] placeholder-[#bbb] focus:outline-none focus:border-[#1a1a1a] transition-colors bg-white';
@@ -49,6 +50,7 @@ export function JoinForm({ audience }: { audience: JoinAudience }) {
       });
       if (!res.ok) throw new Error();
       setStatus('sent');
+      trackForm(`join: ${audience.intent}`);
     } catch {
       setStatus('error');
     }

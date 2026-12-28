@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
+import { trackForm } from '@/lib/analytics-client';
 import { isValidEmail } from '@/lib/email';
 import type { JoinAudience, JoinField } from '@/lib/join-audiences';
 
@@ -98,6 +99,7 @@ export function AudienceStepForm({ audience, onSent }: { audience: JoinAudience;
       });
       if (!res.ok) throw new Error();
       setStatus('sent');
+      trackForm(`join: ${audience.intent}`);
       onSent();
       setTimeout(() => headingRef.current?.focus(), 0);
     } catch {

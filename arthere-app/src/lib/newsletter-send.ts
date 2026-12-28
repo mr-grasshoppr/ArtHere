@@ -6,6 +6,7 @@ import type { Resend } from 'resend';
 import { prisma } from './db';
 import { DAILY_CAP, TEST_CAMPAIGN_ID, fillTemplate, htmlToText, rank } from './newsletter';
 import { loadAudience } from './newsletter-server';
+import { nameLinks } from './newsletter-visit';
 import type { Newsletter } from '@/newsletters';
 
 const SITE = 'https://artishere.org';
@@ -29,7 +30,7 @@ export function buildEmail(
   campaignId: string,
   o: Pick<SendOptions, 'from' | 'mailingAddress'>
 ) {
-  const html = fillTemplate(n.html, {
+  const filled = fillTemplate(n.html, {
     baseUrl: SITE,
     mailingAddress: o.mailingAddress,
     unsubscribeUrl: `${SITE}/newsletter/unsubscribe?token=${to.unsubToken}`,
@@ -40,13 +41,15 @@ export function buildEmail(
     // address on file, so a forwarded newsletter can't open their profile.
     updateUrl: `${SITE}/my-art-here${to.sources?.some((s) => s === 'artist' || s === 'place') ? `?nl=${to.unsubToken}` : ''}`,
   });
+  // Tests get their own name so they never count as readers.
+  const html = nameLinks(filled, campaignId === TEST_CAMPAIGN_ID ? 'test' : n.slug);
   return {
     from: o.from,
     to: [to.email],
     replyTo: REPLY_TO,
     subject: n.subject,
     html,
-    text: htmlToText(html),
+    text: htmlToText(filled), // plain addresses: nobody wants to read the link names
     headers: {
       'List-Unsubscribe': `<${SITE}/api/newsletter/unsubscribe?token=${to.unsubToken}>`,
       'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',

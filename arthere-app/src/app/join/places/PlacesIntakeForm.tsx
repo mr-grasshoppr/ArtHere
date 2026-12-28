@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { trackForm } from '@/lib/analytics-client';
 import {
   ARTIST_WAYS,
   SUPPORT_CRITERIA,
@@ -111,6 +112,7 @@ export function PlacesIntakeForm({ onStatus }: { onStatus?: (s: IntakeStatus) =>
       }
       if (!res.ok) throw new Error('failed');
       setStatus('sent');
+      trackForm('join: place');
       setTimeout(() => headingRef.current?.focus(), 0);
     } catch {
       setStatus('error');

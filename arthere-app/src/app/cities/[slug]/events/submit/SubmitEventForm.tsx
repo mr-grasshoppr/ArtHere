@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { trackForm } from '@/lib/analytics-client';
 import { ArtistNamePicker } from '@/components/ArtistNamePicker';
 import { AUDIENCE_SUGGESTIONS, EVENT_DESCRIPTION_MAX } from '@/lib/events';
 import { resizeImageForUpload } from '@/lib/client-image-resize';
@@ -32,6 +33,7 @@ export default function SubmitEventForm({ places, artistNames, eventsHref }: { p
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error ?? 'Something went wrong. Please try again.');
       setStatus('done');
+      trackForm('event submitted');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.');
       setStatus('error');

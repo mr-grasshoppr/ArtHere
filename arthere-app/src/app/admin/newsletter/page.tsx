@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { requireAdminPage } from '@/lib/admin';
 import { SOURCE_LABEL, summarize, type AudienceSource } from '@/lib/newsletter';
 import { loadAudience } from '@/lib/newsletter-server';
+import { summarizeVisits } from '@/lib/newsletter-visit';
 import { ListTools } from './ListTools';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +15,19 @@ function Card({ title, note, children }: { title: string; note?: string; childre
       {note && <p className="text-xs text-[#888] mt-0.5">{note}</p>}
       <div className="mt-3">{children}</div>
     </section>
+  );
+}
+
+function Counts({ title, rows, empty }: { title: string; rows: [string, number][]; empty: string }) {
+  return (
+    <div>
+      <h3 className="text-xs font-semibold text-[#666] mb-1.5">{title}</h3>
+      {rows.length === 0 ? <p className="text-sm text-[#999] italic">{empty}</p> : (
+        <ul className="text-sm">{rows.map(([label, n]) => (
+          <li key={label} className="flex justify-between gap-4 py-1 border-b border-[#f5f5f5] last:border-0"><span className="break-all">{label}</span><b className="shrink-0">{n}</b></li>
+        ))}</ul>
+      )}
+    </div>
   );
 }
 
@@ -58,10 +72,10 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
 }
 
 async function Campaign({ campaign, campaigns }: {
-  campaign: { id: string; slug: string; subject: string };
+  campaign: { id: string; slug: string; subject: string; createdAt: Date };
   campaigns: { slug: string; subject: string }[];
 }) {
-  const [recipients, events, visits, signups] = await Promise.all([
+  const [recipients, events, visits, signups, siteEvents] = await Promise.all([
     prisma.newsletterRecipient.findMany({ where: { campaignId: campaign.id } }),
     prisma.emailEvent.findMany({
       where: { campaignId: campaign.id },
@@ -69,7 +83,13 @@ async function Campaign({ campaign, campaigns }: {
     }),
     prisma.newsletterShareVisit.groupBy({ by: ['shareCode'], where: { slug: campaign.slug }, _count: { _all: true } }),
     prisma.newsletterSignup.findMany({ where: { source: 'share', isTest: false }, select: { shareCode: true } }),
+    // Since the first send, so our own look at the page beforehand isn't counted.
+    prisma.analyticsEvent.findMany({
+      where: { createdAt: { gte: campaign.createdAt }, meta: { path: ['nl'], equals: campaign.slug } },
+      select: { type: true, kind: true, targetId: true, path: true, meta: true },
+    }),
   ]);
+  const site = summarizeVisits(siteEvents);
   const s = summarize(events);
   const sent = recipients.filter((r) => r.status === 'sent').length;
   const waiting = recipients.filter((r) => r.status === 'queued' || r.status === 'sending').length;
@@ -139,6 +159,24 @@ async function Campaign({ campaign, campaigns }: {
               </li>
             ))}
           </ul>
+        )}
+      </Card>
+
+      <Card title={`On the website: ${site.total} ${site.total === 1 ? 'visit' : 'visits'} from this newsletter`} note="Anonymous. Forwarded copies count too: their links carry the newsletter's name. A visit lasts until the browser tab is closed.">
+        {site.total === 0 && site.pageviews === 0 ? <p className="text-sm text-[#999] italic">No visits yet.</p> : (
+          <>
+            <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
+              {([['From a link in the email', site.visits.email], ['Shared or forwarded sign-up link', site.visits.shared], ['Opened the web page directly', site.visits.web], ['Pages viewed', site.pageviews]] as const).map(([k, v]) => (
+                <div key={k} className="flex flex-col-reverse"><dt className="text-xs text-[#888]">{k}</dt><dd className="text-lg font-semibold">{v}</dd></div>
+              ))}
+            </dl>
+            <div className="grid sm:grid-cols-2 gap-x-10 gap-y-6 mt-6">
+              <Counts title="Forms sent" empty="None yet." rows={site.forms.map((x) => [x.name, x.count])} />
+              <Counts title="What they looked at" empty="Nothing yet." rows={site.viewed.slice(0, 15).map((x) => [x.kind === 'page' ? x.targetId : `${x.kind}: ${x.targetId}`, x.count])} />
+              <Counts title="Clicked on the newsletter's web page" empty="None yet." rows={site.webClicks.map((x) => [x.link.replace(/-/g, ' '), x.count])} />
+              <Counts title="Went on to" empty="None yet." rows={site.outbound.slice(0, 15).map((x) => [x.targetId, x.count])} />
+            </div>
+          </>
         )}
       </Card>
 

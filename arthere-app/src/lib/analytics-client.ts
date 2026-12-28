@@ -3,6 +3,7 @@
 // previews, admin pages, and in any browser that has opted out at /notrack.
 
 import { classifyHref, isUntrackedPath, type EventType } from "./analytics";
+import { VISIT_KEY, resolveVisit, visitFromUrl, type NewsletterVisit } from "./newsletter-visit";
 
 export const NOTRACK_KEY = "arthere-notrack";
 
@@ -38,15 +39,37 @@ export function trackingEnabled(): boolean {
   return siteIsLive() && !optedOut();
 }
 
+/**
+ * Which newsletter issue brought this tab here, if any. Kept in sessionStorage,
+ * so it ends with the tab, and it names the issue, never the reader.
+ */
+function newsletterMeta(): (NewsletterVisit & { nlNew?: true }) | null {
+  const here = visitFromUrl(window.location.pathname, window.location.search);
+  try {
+    const stored = JSON.parse(window.sessionStorage.getItem(VISIT_KEY) ?? "null") as NewsletterVisit | null;
+    const { visit, isNew } = resolveVisit(stored, here);
+    if (isNew) window.sessionStorage.setItem(VISIT_KEY, JSON.stringify(visit));
+    return visit && { ...visit, ...(isNew ? { nlNew: true as const } : {}) };
+  } catch {
+    return here; // storage blocked: this page still counts, the next one won't
+  }
+}
+
+/** A form that was sent successfully, e.g. "newsletter sign-up". */
+export function trackForm(name: string): void {
+  track({ type: "click", kind: "form", targetId: name });
+}
+
 export function track(input: TrackInput): void {
   if (!trackingEnabled()) return;
+  const newsletter = newsletterMeta();
   const body = JSON.stringify({
     type: input.type,
     kind: input.kind,
     targetId: input.targetId ?? undefined,
     path: window.location.pathname,
     source: input.source ?? undefined,
-    meta: input.meta ?? undefined,
+    meta: input.meta || newsletter ? { ...input.meta, ...newsletter } : undefined,
   });
   try {
     // sendBeacon survives the page navigating away, which most clicks do.

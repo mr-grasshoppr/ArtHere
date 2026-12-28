@@ -48,6 +48,11 @@ it('htmlToText keeps headings that are pictures, once', () => {
   expect(t).toBe('It’s all you\nThanks');
 });
 
+it('htmlToText keeps buttons that are pictures, but not other linked pictures', () => {
+  const t = htmlToText('<td><a class="btn" href="https://a.org"><img src="b.png" alt="Get in touch"></a></td><td><a href="https://b.org"><img src="c.png" alt="A map"></a></td>');
+  expect(t).toBe('Get in touch (https://a.org)');
+});
+
 it('htmlToText keeps words and links, not styles', () => {
   const t = htmlToText('<head><title>x</title></head><style>a{}</style><p>Hi&nbsp;there</p><p><a href="https://a.org/?a=1&amp;b=2"><b>Go</b></a></p>');
   expect(t).toBe('Hi there\nGo (https://a.org/?a=1&b=2)');
