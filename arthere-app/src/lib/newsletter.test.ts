@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fillTemplate, htmlToText, maskEmail, mergeAudience, normalizeUrl, readContacts, summarize, type EventRow } from './newsletter';
+import { fillTemplate, htmlToText, maskEmail, mergeAudience, normalizeUrl, readContacts, summarize, type EventRow, allowance } from './newsletter';
 
 const at = (s: number) => new Date(Date.UTC(2026, 11, 23, 18, 0, s));
 const ev = (eventType: string, recipientEmail: string, s: number, clickedUrl: string | null = null): EventRow =>
@@ -89,4 +89,8 @@ describe('summarize', () => {
 
 it('maskEmail shows just enough to recognize your own address', () => {
   expect(maskEmail('ana@gmail.com')).toBe('a••@gmail.com');
+});
+
+it('allowance: 20 on day one, 80 on day two, never more on a repeat run', () => {
+  expect([allowance(0, 20), allowance(20, 20), allowance(0), allowance(20), allowance(0, 500)]).toEqual([20, 0, 80, 60, 80]);
 });

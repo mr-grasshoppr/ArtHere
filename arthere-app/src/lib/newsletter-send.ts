@@ -4,7 +4,7 @@
 import { randomBytes } from 'crypto';
 import type { Resend } from 'resend';
 import { prisma } from './db';
-import { DAILY_CAP, TEST_CAMPAIGN_ID, fillTemplate, htmlToText, rank } from './newsletter';
+import { TEST_CAMPAIGN_ID, allowance, fillTemplate, htmlToText, rank } from './newsletter';
 import { loadAudience } from './newsletter-server';
 import { nameLinks } from './newsletter-visit';
 import type { Newsletter } from '@/newsletters';
@@ -19,6 +19,8 @@ export interface SendOptions {
   resend: Pick<Resend, 'batch' | 'emails'>;
   from: string;
   mailingAddress: string;
+  /** Send fewer than the daily cap, e.g. a small first day. */
+  limit?: number;
   log?: (line: string) => void;
 }
 
@@ -138,7 +140,7 @@ export async function sendCampaign(n: Newsletter, sentBy: string, o: SendOptions
   const queued = await prisma.newsletterRecipient.findMany({ where: { campaignId: campaign.id, status: 'queued' }, select: { id: true, sources: true, email: true } });
   const next = queued
     .sort((a, b) => rank(a.sources) - rank(b.sources) || a.email.localeCompare(b.email))
-    .slice(0, Math.max(0, DAILY_CAP - today));
+    .slice(0, allowance(today, o.limit));
 
   for (let i = 0; i < next.length; i += BATCH) {
     if (i) await new Promise((r) => setTimeout(r, PAUSE_MS));

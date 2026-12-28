@@ -13,6 +13,9 @@ interface Props {
   from?: string;
 }
 
+// On the web the page around the newsletter is black, in light and dark mode.
+const WEB_CSS = '<style>.bg.bg { background-color:#000 !important; }</style>';
+
 /** Clicks inside the framed email, which the site-wide tracker can't see. */
 function trackFrameClick(e: Event) {
   const a = (e.target as Element | null)?.closest?.('a[href]');
@@ -95,7 +98,8 @@ export function NewsletterWebView({ slug, subject, html, me, from }: Props) {
   }
 
   return (
-    <main>
+    // One 600px column on black: the framed email, then the parts below it.
+    <main className="min-h-screen bg-black">
       {me && (
         <div className="bg-[#1a1a1a] text-white px-6 py-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-center">
           <p className="text-[0.95rem]">Thanks for sharing! Send this page to a friend.</p>
@@ -117,21 +121,21 @@ export function NewsletterWebView({ slug, subject, html, me, from }: Props) {
       <iframe
         ref={frame}
         title={subject}
-        srcDoc={main.replace(/<head([^>]*)>/i, '<head$1><base target="_top">')}
+        srcDoc={main.replace(/<head([^>]*)>/i, '<head$1><base target="_top">').replace(/<\/head>/i, `${WEB_CSS}</head>`)}
         sandbox="allow-same-origin allow-popups allow-top-navigation-by-user-activation"
         className="block w-full border-0"
         style={{ height }}
       />
-      <div ref={signup} id="signup" className="bg-[#1a1a1a] px-6 py-10 flex justify-center">
+      <div ref={signup} id="signup" className="max-w-[600px] mx-auto bg-[#1a1a1a] px-5 sm:px-6 py-10">
         {/* A friend may also sign up from the sharer's own page (?me=). */}
         <StayInTouchForm shareCode={from ?? (me === 'web' ? undefined : me)} />
       </div>
       {/* Our own template from src/newsletters, not reader input. The part after
-          the marker is the dark strip, which runs the full width of the page. */}
+          the marker is the dark strip. */}
       {footer.split('<!--bar-->').filter(Boolean).map((part, i) => (
         <div
           key={i}
-          className={`${i ? 'bg-[#1a1a1a]' : 'bg-[#f4f4f4]'} [&>table]:max-w-[600px] [&>table]:mx-auto max-sm:[&_.st]:block max-sm:[&_.st]:w-auto! max-sm:[&_.st]:px-0! max-sm:[&_.s4]:pt-3.5! max-sm:[&_.s4_p]:text-[11px]! max-sm:[&_.s4_p]:leading-4! max-sm:[&_.px]:px-5! max-sm:[&_.fc]:text-center! max-sm:[&_.ft]:text-center! max-sm:[&_.ft]:pl-0! max-sm:[&_.fc_img]:mx-auto! max-sm:[&_.fl]:block! max-sm:[&_.fb]:hidden! max-sm:[&_.fw]:w-full! max-sm:[&_.fs]:block! max-sm:[&_.fs]:text-center!`}
+          className={`${i ? 'bg-[#1a1a1a]' : 'bg-[#f4f4f4]'} max-w-[600px] mx-auto max-sm:[&_.st]:block max-sm:[&_.st]:w-auto! max-sm:[&_.st]:px-0! max-sm:[&_.s4]:pt-3.5! max-sm:[&_.s4_p]:text-[11px]! max-sm:[&_.s4_p]:leading-4! max-sm:[&_.px]:px-5! max-sm:[&_.fc]:text-center! max-sm:[&_.ft]:text-center! max-sm:[&_.ft]:pl-0! max-sm:[&_.fc_img]:mx-auto! max-sm:[&_.fl]:block! max-sm:[&_.fb]:hidden! max-sm:[&_.fw]:w-full! max-sm:[&_.fs]:block! max-sm:[&_.fs]:text-center!`}
           dangerouslySetInnerHTML={{ __html: part }}
         />
       ))}

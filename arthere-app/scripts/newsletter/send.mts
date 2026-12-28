@@ -2,10 +2,11 @@
 //   npx tsx --env-file=.env.local --env-file=.env.newsletter scripts/newsletter/send.mts <slug>                  dry run
 //   npx tsx --env-file=.env.local --env-file=.env.newsletter scripts/newsletter/send.mts <slug> --test <email>   one test copy
 //   npx tsx --env-file=.env.local --env-file=.env.newsletter scripts/newsletter/send.mts <slug> --send           the real thing
+// Add --limit 20 to send to only 20 people today (dry run: shows who).
 // Over the daily cap it sends the first part; run --send again the next day.
 import { prisma } from '@/lib/db';
 import { resend } from '@/lib/resend';
-import { DAILY_CAP, SOURCE_LABEL, type AudienceSource } from '@/lib/newsletter';
+import { DAILY_CAP, SOURCE_LABEL, allowance, rank, type AudienceSource } from '@/lib/newsletter';
 import { loadAudience } from '@/lib/newsletter-server';
 import { buildEmail, sendCampaign, sendTest } from '@/lib/newsletter-send';
 import { getNewsletter } from '@/newsletters';
@@ -16,7 +17,10 @@ if (!n) throw new Error(`No newsletter called "${slug}"`);
 
 const from = process.env.NEWSLETTER_FROM ?? 'Art Here <hello@news.artishere.org>';
 const mailingAddress = process.env.NEWSLETTER_MAILING_ADDRESS ?? '';
-const options = { resend, from, mailingAddress, log: console.log };
+const limitAt = flags.indexOf('--limit');
+const limit = limitAt >= 0 ? Number(flags[limitAt + 1]) : undefined;
+if (limit !== undefined && !(Number.isInteger(limit) && limit > 0)) throw new Error('--limit needs a whole number, like --limit 20');
+const options = { resend, from, mailingAddress, limit, log: console.log };
 
 // Every image has to be live before the email that points at it goes out.
 async function checkImages() {
@@ -50,7 +54,14 @@ try {
     const counts = new Map<string, number>();
     for (const p of people) for (const s of p.sources) counts.set(s, (counts.get(s) ?? 0) + 1);
     console.log(`DRY RUN. "${n.subject}" from ${from}`);
-    console.log(`${people.length} people: ${Math.min(DAILY_CAP, people.length)} on day one, ${Math.max(0, people.length - DAILY_CAP)} on day two.`);
+    const first = Math.min(allowance(0, limit), people.length);
+    const second = Math.min(DAILY_CAP, people.length - first);
+    console.log(`${people.length} people: ${first} on day one, ${second} on day two, ${people.length - first - second} after that.`);
+    if (limit) {
+      const order = [...people].sort((a, b) => rank(a.sources) - rank(b.sources) || a.email.localeCompare(b.email));
+      console.log('Day one:');
+      for (const p of order.slice(0, first)) console.log(`  ${p.name ?? '(no name)'} <${p.email}> ${p.sources.map((s) => SOURCE_LABEL[s]).join(', ')}`);
+    }
     for (const [s, c] of counts) console.log(`  ${SOURCE_LABEL[s as AudienceSource]}: ${c}`);
     if (!mailingAddress) console.log('Still needed: NEWSLETTER_MAILING_ADDRESS');
   }

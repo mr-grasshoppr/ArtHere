@@ -11,6 +11,12 @@ export const TEST_CAMPAIGN_ID = 'test';
  */
 export const DAILY_CAP = 80;
 
+/** How many more may go out today. A smaller limit lowers the cap for the whole
+ *  day, so running the same command twice can't send a second helping. */
+export function allowance(sentToday: number, limit = DAILY_CAP): number {
+  return Math.max(0, Math.min(DAILY_CAP, limit) - sentToday);
+}
+
 export type AudienceSource = 'artist' | 'place' | 'homepage' | 'survey' | 'share' | 'contact';
 
 export const SOURCE_LABEL: Record<AudienceSource, string> = {
