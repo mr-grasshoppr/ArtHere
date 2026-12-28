@@ -254,7 +254,7 @@ export default async function Home() {
           profileUrl={INSTAGRAM_URL}
           wrap={wrap}
           heading={<Label light>Follow our progress</Label>}
-          signup={<StayInTouchForm />}
+          signup={<div id="subscribe" className="scroll-mt-[120px]"><StayInTouchForm /></div>}
         />
 
         {/* Closing band for city leaders and partners */}

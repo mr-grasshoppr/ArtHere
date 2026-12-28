@@ -38,7 +38,8 @@ interface Props {
 
 export function NavBarClient({ cities, activeCitySlug, theme = 'dark', cityNav }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [citiesOpen, setCitiesOpen] = useState(false);
+  // One submenu at a time: they fly out over the same spot.
+  const [submenu, setSubmenu] = useState<'join' | 'cities' | null>(null);
   const pathname = usePathname();
   const isLight = theme === 'light';
 
@@ -47,9 +48,17 @@ export function NavBarClient({ cities, activeCitySlug, theme = 'dark', cityNav }
     ? (activeCity.displayName ?? `${activeCity.name}${activeCity.state ? `, ${activeCity.state}` : ''}`)
     : null;
 
+  // Subscribe lands on the newsletter sign-up in the homepage's follow band.
+  const joinLinks = [
+    { label: 'Artists', href: '/join/artists' },
+    { label: 'Places', href: '/join/places' },
+    { label: 'Partners', href: '/join/organizations' },
+    { label: 'Subscribe', href: '/#subscribe' },
+  ];
+
   function closeAll() {
     setMenuOpen(false);
-    setCitiesOpen(false);
+    setSubmenu(null);
   }
 
   return (
@@ -146,7 +155,7 @@ export function NavBarClient({ cities, activeCitySlug, theme = 'dark', cityNav }
         <div className={`relative flex-shrink-0 z-[210]${cityNav ? ' sm:ml-0' : ' ml-auto'}`}>
           <button
             className="bg-transparent border-none cursor-pointer p-1 flex flex-col gap-1"
-            onClick={e => { e.stopPropagation(); setMenuOpen(o => !o); if (menuOpen) setCitiesOpen(false); }}
+            onClick={e => { e.stopPropagation(); setMenuOpen(o => !o); if (menuOpen) setSubmenu(null); }}
             aria-label="Menu"
             aria-expanded={menuOpen}
           >
@@ -183,17 +192,48 @@ export function NavBarClient({ cities, activeCitySlug, theme = 'dark', cityNav }
               >
                 About Us
               </Link>
-              <Link
-                href="/#involved"
-                className={`block px-5 py-[13px] text-[0.9rem] transition-colors border-b ${
-                  isLight
-                    ? 'text-[#444] border-[#f0f0f0] hover:bg-[#fafafa] hover:text-[#1a1a1a]'
-                    : 'text-[#ccc] border-[#222] hover:bg-[#222] hover:text-white'
-                }`}
-                onClick={closeAll}
-              >
-                Join Us
-              </Link>
+              {/* Join Us submenu: same flyout as Cities below. */}
+              <div className="relative">
+                <button
+                  className={`w-full flex justify-between items-center px-5 py-[13px] text-[0.9rem] transition-colors bg-transparent border-none border-b cursor-pointer font-[inherit] ${
+                    isLight
+                      ? 'text-[#444] border-[#f0f0f0] hover:bg-[#fafafa] hover:text-[#1a1a1a]'
+                      : 'text-[#ccc] border-[#222] hover:bg-[#222] hover:text-white'
+                  }`}
+                  onClick={e => { e.stopPropagation(); setSubmenu(s => (s === 'join' ? null : 'join')); }}
+                  aria-expanded={submenu === 'join'}
+                >
+                  Join Us
+                  <span className={`text-[0.65rem] ${isLight ? 'text-[#ccc]' : 'text-[#555]'}`}>
+                    &#9664;
+                  </span>
+                </button>
+
+                {submenu === 'join' && (
+                  <div
+                    className={`absolute top-0 right-full mr-1 rounded-md min-w-[160px] ${
+                      isLight
+                        ? 'bg-white border border-[#eee] shadow-[0_4px_20px_rgba(0,0,0,0.08)]'
+                        : 'bg-[#1a1a1a] border border-[#333] shadow-[0_4px_20px_rgba(0,0,0,0.5)]'
+                    }`}
+                  >
+                    {joinLinks.map(({ label, href }) => (
+                      <Link
+                        key={href}
+                        href={href}
+                        className={`block px-5 py-[13px] text-[0.9rem] transition-colors no-underline ${
+                          isLight
+                            ? 'text-[#444] hover:bg-[#fafafa] hover:text-[#1a1a1a]'
+                            : 'text-[#ccc] hover:bg-[#222] hover:text-white'
+                        }`}
+                        onClick={closeAll}
+                      >
+                        {label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
               {/* Cities submenu — flies out to the left of the main panel,
                   since the panel itself is anchored to the right edge of
                   the screen (a rightward flyout would run off-viewport). */}
@@ -204,8 +244,8 @@ export function NavBarClient({ cities, activeCitySlug, theme = 'dark', cityNav }
                       ? 'text-[#444] border-[#f0f0f0] hover:bg-[#fafafa] hover:text-[#1a1a1a]'
                       : 'text-[#ccc] border-[#222] hover:bg-[#222] hover:text-white'
                   }`}
-                  onClick={e => { e.stopPropagation(); setCitiesOpen(o => !o); }}
-                  aria-expanded={citiesOpen}
+                  onClick={e => { e.stopPropagation(); setSubmenu(s => (s === 'cities' ? null : 'cities')); }}
+                  aria-expanded={submenu === 'cities'}
                 >
                   Cities
                   <span className={`text-[0.65rem] ${isLight ? 'text-[#ccc]' : 'text-[#555]'}`}>
@@ -213,7 +253,7 @@ export function NavBarClient({ cities, activeCitySlug, theme = 'dark', cityNav }
                   </span>
                 </button>
 
-                {citiesOpen && (
+                {submenu === 'cities' && (
                   <div
                     className={`absolute top-0 right-full mr-1 rounded-md min-w-[160px] ${
                       isLight
