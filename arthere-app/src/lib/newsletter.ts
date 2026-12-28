@@ -155,12 +155,14 @@ export function fillTemplate(html: string, v: TemplateValues): string {
 export function htmlToText(html: string): string {
   const decode = (s: string) =>
     s.replace(/&nbsp;|&#160;/g, ' ').replace(/&zwnj;|&#8204;|&#847;|&shy;/g, '')
-      .replace(/&rsquo;|&#8217;|&#39;/g, '’').replace(/&middot;|&#183;/g, '·').replace(/&rarr;|&#8594;/g, '→')
+      .replace(/&rsquo;|&#8217;|&#39;/g, '’').replace(/&middot;|&#183;/g, '·').replace(/&rarr;|&#8594;/g, '→').replace(/&copy;/g, '©')
       .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   return decode(
     html
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/<(head|style|script|title)\b[\s\S]*?<\/\1>/gi, '')
+      // A heading or line made only of pictures becomes its first picture's alt text.
+      .replace(/<(h[1-3]|p)\b[^>]*>(?:\s*<(?!\/\1>)[^>]*>)+\s*<\/\1>/gi, (block) => `${block.match(/\balt="([^"]+)"/)?.[1] ?? ''}\n`)
       .replace(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href: string, inner: string) => {
         const label = inner.replace(/<[^>]+>/g, '').trim();
         return label ? `${label} (${href})` : '';

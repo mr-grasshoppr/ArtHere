@@ -43,6 +43,11 @@ describe('fillTemplate', () => {
   });
 });
 
+it('htmlToText keeps headings that are pictures, once', () => {
+  const t = htmlToText('<h2><span><img src="a.png" alt="It&rsquo;s all you"></span><span><img src="b.png" alt="It&rsquo;s all you"></span></h2><p>Thanks <img src="c.png" alt="photo"></p>');
+  expect(t).toBe('It’s all you\nThanks');
+});
+
 it('htmlToText keeps words and links, not styles', () => {
   const t = htmlToText('<head><title>x</title></head><style>a{}</style><p>Hi&nbsp;there</p><p><a href="https://a.org/?a=1&amp;b=2"><b>Go</b></a></p>');
   expect(t).toBe('Hi there\nGo (https://a.org/?a=1&b=2)');
