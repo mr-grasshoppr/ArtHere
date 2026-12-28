@@ -29,7 +29,7 @@ export function StayInTouchForm({ shareCode }: { shareCode?: string } = {}) {
     return (
       <div>
         <div className="text-[0.7rem] font-semibold tracking-[0.14em] uppercase text-[#666] mb-3">
-          Sign up for our email updates
+          Sign up for our newsletter
         </div>
         <p className="text-[0.85rem] text-white">
           You&rsquo;re on the list. Thanks for staying in touch!
@@ -41,7 +41,7 @@ export function StayInTouchForm({ shareCode }: { shareCode?: string } = {}) {
   return (
     <div>
       <div className="text-[0.7rem] font-semibold tracking-[0.14em] uppercase text-[#666] mb-3">
-        Sign up for our email updates
+        Sign up for our newsletter
       </div>
       <form onSubmit={handleSubmit} className="flex items-start gap-2">
         {/* Honeypot — invisible to humans, filled by bots. Server drops any submission with a value. */}
