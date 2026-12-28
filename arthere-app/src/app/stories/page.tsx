@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { NavBar } from '@/components/NavBar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { prisma } from '@/lib/db';
-import { storyVideoEmbedUrl } from '@/lib/story-video';
+import { storyVideoAnchors, storyVideoEmbedUrl } from '@/lib/story-video';
+import { CopyVideoLink } from './CopyVideoLink';
 
 export const metadata: Metadata = {
   title: 'Community Stories | Art Here',
@@ -35,6 +36,7 @@ export default async function StoriesPage() {
       return embed ? [{ id: v.id, title: v.title, byline: v.byline, description: v.description, embed }] : [];
     });
   } catch {}
+  const anchors = storyVideoAnchors(videos);
 
   return (
     <div className="min-h-screen bg-white text-[#1a1a1a]">
@@ -69,8 +71,8 @@ export default async function StoriesPage() {
             </p>
           ) : (
             <div className="space-y-10 max-w-[900px]">
-              {videos.map(v => (
-                <figure key={v.id}>
+              {videos.map((v, i) => (
+                <figure key={v.id} id={anchors[i]} className="scroll-mt-20">
                   {(v.title || v.byline || v.description) && (
                     <figcaption className="mb-3">
                       {v.title && <h3 className="text-[1.1rem] font-medium leading-snug">{v.title}</h3>}
@@ -88,6 +90,7 @@ export default async function StoriesPage() {
                       loading="lazy"
                     />
                   </div>
+                  <CopyVideoLink anchor={anchors[i]} title={v.title} />
                 </figure>
               ))}
             </div>

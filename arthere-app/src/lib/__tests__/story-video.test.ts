@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { storyVideoEmbedUrl } from '../story-video';
+import { storyVideoAnchors, storyVideoEmbedUrl } from '../story-video';
 
 describe('storyVideoEmbedUrl', () => {
   it('handles YouTube watch, short, embed and shorts links', () => {
@@ -20,5 +20,17 @@ describe('storyVideoEmbedUrl', () => {
     expect(storyVideoEmbedUrl('javascript:alert(1)')).toBeNull();
     expect(storyVideoEmbedUrl('not a url')).toBeNull();
     expect(storyVideoEmbedUrl('')).toBeNull();
+  });
+});
+
+describe('storyVideoAnchors', () => {
+  it('uses the title, and the id where the title is empty or taken', () => {
+    expect(
+      storyVideoAnchors([
+        { id: 'a', title: 'Why Murals Matter' },
+        { id: 'b', title: '' },
+        { id: 'c', title: 'Why murals matter!' },
+      ]),
+    ).toEqual(['why-murals-matter', 'video-b', 'why-murals-matter-c']);
   });
 });

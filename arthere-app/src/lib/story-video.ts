@@ -1,3 +1,5 @@
+import { slugify } from './slug';
+
 // Turns a pasted YouTube or Vimeo watch link into the URL to iframe. Returns
 // null for anything else, so a typo never becomes an arbitrary embed.
 export function storyVideoEmbedUrl(raw: string): string | null {
@@ -32,4 +34,17 @@ export function storyVideoEmbedUrl(raw: string): string | null {
     }
   }
   return null;
+}
+
+// The #anchor for each video on /stories, so one video can be linked to
+// directly. Readable from the title; an untitled video, or one whose title is
+// already taken by a video above it, gets its id so anchors stay unique.
+export function storyVideoAnchors(videos: { id: string; title: string }[]): string[] {
+  const used = new Set<string>();
+  return videos.map(({ id, title }) => {
+    const slug = slugify(title);
+    const anchor = !slug ? `video-${id}` : used.has(slug) ? `${slug}-${id}` : slug;
+    used.add(anchor);
+    return anchor;
+  });
 }
