@@ -3,6 +3,7 @@
 //   npx tsx --env-file=.env.local --env-file=.env.newsletter scripts/newsletter/send.mts <slug> --test <email>   one test copy
 //   npx tsx --env-file=.env.local --env-file=.env.newsletter scripts/newsletter/send.mts <slug> --send           the real thing
 // Add --limit 20 to send to only 20 people today (dry run: shows who).
+// Add --only a@x.org,b@x.org to send to just those people, who must be on the list.
 // Over the daily cap it sends the first part; run --send again the next day.
 import { prisma } from '@/lib/db';
 import { resend } from '@/lib/resend';
@@ -20,7 +21,10 @@ const mailingAddress = process.env.NEWSLETTER_MAILING_ADDRESS ?? '';
 const limitAt = flags.indexOf('--limit');
 const limit = limitAt >= 0 ? Number(flags[limitAt + 1]) : undefined;
 if (limit !== undefined && !(Number.isInteger(limit) && limit > 0)) throw new Error('--limit needs a whole number, like --limit 20');
-const options = { resend, from, mailingAddress, limit, log: console.log };
+const onlyAt = flags.indexOf('--only');
+const only = onlyAt >= 0 ? (flags[onlyAt + 1] ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean) : undefined;
+if (only && (!only.length || only.some((e) => !e.includes('@')))) throw new Error('--only needs email addresses, like --only a@x.org,b@x.org');
+const options = { resend, from, mailingAddress, limit, only, log: console.log };
 
 // Every image has to be live before the email that points at it goes out.
 async function checkImages() {
@@ -49,6 +53,11 @@ try {
     console.log(`Sent now: ${r.sent}. Still to go: ${r.remaining}. Skipped (unsubscribed): ${r.skipped}.`);
     if (r.stopped) { console.log(r.stopped); process.exitCode = 1; }
     else if (r.remaining) console.log('Daily limit reached. Run the same command after 4pm Pacific or tomorrow.');
+  } else if (only) {
+    const listed = new Set((await loadAudience()).map((p) => p.email));
+    const sent = new Set((await prisma.newsletterRecipient.findMany({ where: { campaign: { slug }, status: { not: 'queued' } }, select: { email: true } })).map((r) => r.email));
+    console.log(`DRY RUN. "${n.subject}" from ${from}, only to:`);
+    for (const e of only) console.log(`  ${e}: ${!listed.has(e) ? 'NOT ON THE LIST' : sent.has(e) ? 'ALREADY SENT OR SKIPPED' : 'ready'}`);
   } else {
     const people = await loadAudience();
     const counts = new Map<string, number>();

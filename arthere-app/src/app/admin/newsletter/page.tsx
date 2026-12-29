@@ -6,6 +6,7 @@ import { loadAudience } from '@/lib/newsletter-server';
 import { summarizeVisits } from '@/lib/newsletter-visit';
 import { ListTools } from './ListTools';
 import { OffTheList } from './OffTheList';
+import { Opens } from './Opens';
 
 export const dynamic = 'force-dynamic';
 
@@ -151,6 +152,7 @@ async function Campaign({ campaign, campaigns }: {
         </div>
         <p className="text-xs text-[#888] mt-4">
           Opens are a rough guide: Apple Mail opens every email by itself, and some apps block the signal.
+          {s.scanOnlyOpens > 0 && ` Left out: ${s.scanOnlyOpens} ${s.scanOnlyOpens === 1 ? 'person whose only open looks' : 'people whose only opens look'} like a security scan.`}
           {s.scannerClicks > 0 && ` Left out: ${s.scannerClicks} ${s.scannerClicks === 1 ? "click that looks" : "clicks that look"} like an automatic security scan.`}
         </p>
       </Card>
@@ -205,13 +207,14 @@ async function Campaign({ campaign, campaigns }: {
       <Card title="People" note="Most engaged first.">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-[#888] border-b border-[#eee]"><th className={th}>Person</th><th className={th}>On the list as</th><th className={th}>Links clicked</th><th className={th}>Status</th></tr></thead>
+            <thead><tr className="text-left text-xs text-[#888] border-b border-[#eee]"><th className={th}>Person</th><th className={th}>On the list as</th><th className={th}>Opened after send</th><th className={th}>Links clicked</th><th className={th}>Status</th></tr></thead>
             <tbody>{people.map(({ r, p }) => (
               <tr key={r.id} className="border-b border-[#f5f5f5] last:border-0">
                 <td className={td}>{r.name && <div>{r.name}</div>}<div className={r.name ? 'text-xs text-[#888]' : ''}>{r.email}</div></td>
                 <td className={`${td} text-[#666]`}>{labels(r.sources)}</td>
+                <td className={td}><Opens sentAt={r.sentAt} opens={p?.opens ?? []} /></td>
                 <td className={td}>{p?.urls.length ? <ul>{p.urls.map((u) => <li key={u} className="break-all">{u}</li>)}</ul> : <span className="text-[#999]">None</span>}</td>
-                <td className={`${td} text-[#666]`}>{p?.bounced ? 'Bounced' : p?.clicks ? 'Clicked' : p?.opened ? 'Opened, approx.' : p?.delivered ? 'Delivered' : 'Sent'}{p?.scanner ? ' (security scan ignored)' : ''}</td>
+                <td className={`${td} text-[#666]`}>{p?.bounced ? 'Bounced' : p?.clicks ? 'Clicked' : p?.opened ? 'Opened, approx.' : p?.delivered ? 'Delivered' : 'Sent'}{p?.scanner ? ' (scanner clicks ignored)' : ''}</td>
               </tr>))}
             </tbody>
           </table>

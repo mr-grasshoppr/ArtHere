@@ -21,6 +21,8 @@ export interface SendOptions {
   mailingAddress: string;
   /** Send fewer than the daily cap, e.g. a small first day. */
   limit?: number;
+  /** Send to exactly these addresses and nobody else in the queue. */
+  only?: string[];
   log?: (line: string) => void;
 }
 
@@ -138,7 +140,13 @@ export async function sendCampaign(n: Newsletter, sentBy: string, o: SendOptions
   midnightUtc.setUTCHours(0, 0, 0, 0);
   const today = await prisma.newsletterRecipient.count({ where: { status: { in: ['sent', 'sending'] }, batchAt: { gte: midnightUtc } } });
   const queued = await prisma.newsletterRecipient.findMany({ where: { campaignId: campaign.id, status: 'queued' }, select: { id: true, sources: true, email: true } });
+  if (o.only) {
+    const waiting = new Set(queued.map((q) => q.email));
+    const missing = o.only.filter((e) => !waiting.has(e));
+    if (missing.length) return finish(`Nothing sent. Not waiting for this issue (not on the list, unsubscribed, or already sent): ${missing.join(', ')}`);
+  }
   const next = queued
+    .filter((q) => !o.only || o.only.includes(q.email))
     .sort((a, b) => rank(a.sources) - rank(b.sources) || a.email.localeCompare(b.email))
     .slice(0, allowance(today, o.limit));
 

@@ -214,6 +214,35 @@ export function scannerClicks<T extends EventRow>(events: T[]): Set<T> {
   return flagged;
 }
 
+/**
+ * Opens that look like a security scanner loading the pictures: within five
+ * seconds of delivery, or within a minute of a scanner's burst of clicks.
+ * A person who opens it later still counts.
+ */
+export function scannerOpens<T extends EventRow>(events: T[], clicks: Set<T> = scannerClicks(events)): Set<T> {
+  const deliveredAt = new Map<string, number>();
+  for (const e of events) {
+    if (e.eventType === 'email.delivered') deliveredAt.set(e.recipientEmail, Math.min(+e.occurredAt, deliveredAt.get(e.recipientEmail) ?? Infinity));
+  }
+  return new Set(events.filter((e) => {
+    if (e.eventType !== 'email.opened') return false;
+    const d = deliveredAt.get(e.recipientEmail);
+    return (d !== undefined && +e.occurredAt - d <= 5_000) ||
+      [...clicks].some((c) => c.recipientEmail === e.recipientEmail && Math.abs(+c.occurredAt - +e.occurredAt) <= 60_000);
+  }));
+}
+
+/** "27 min", "3 hr 5 min", "2 days": how long after the send something happened. */
+export function elapsed(from: Date, to: Date): string {
+  const min = Math.floor(Math.max(0, +to - +from) / 60_000);
+  if (min < 1) return 'under 1 min';
+  if (min < 60) return `${min} min`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return min % 60 ? `${hr} hr ${min % 60} min` : `${hr} hr`;
+  const days = Math.floor(hr / 24);
+  return `${days} ${days === 1 ? 'day' : 'days'}`;
+}
+
 /** Unsubscribing is a click too, but not interest. */
 export function isUnsubscribeUrl(url: string | null): boolean {
   return !!url && /\/newsletter\/unsubscribe/.test(url);
@@ -235,7 +264,10 @@ export function normalizeUrl(url: string): string {
 export interface PersonStats {
   delivered: boolean;
   bounced: boolean;
+  /** Opened by a person, as far as we can tell. */
   opened: boolean;
+  /** Every open in time order, scans marked. */
+  opens: { at: Date; scan: boolean }[];
   clicks: number;
   urls: string[];
   scanner: boolean;
@@ -250,22 +282,29 @@ export interface CampaignStats {
   /** Share of delivered, 0 to 100. */
   clickRate: number;
   scannerClicks: number;
+  /** People whose only opens look like security scans; not in `opened`. */
+  scanOnlyOpens: number;
   links: { url: string; people: number; clicks: number }[];
   people: Map<string, PersonStats>;
 }
 
 export function summarize(events: EventRow[]): CampaignStats {
   const suspicious = scannerClicks(events);
+  const scans = scannerOpens(events, suspicious);
   const people = new Map<string, PersonStats>();
   const links = new Map<string, { people: Set<string>; clicks: number }>();
   const complained = new Set<string>();
   for (const e of events) {
     const p = people.get(e.recipientEmail) ??
-      { delivered: false, bounced: false, opened: false, clicks: 0, urls: [], scanner: false };
+      { delivered: false, bounced: false, opened: false, opens: [], clicks: 0, urls: [], scanner: false };
     people.set(e.recipientEmail, p);
     if (e.eventType === 'email.delivered') p.delivered = true;
     else if (e.eventType === 'email.bounced') p.bounced = true;
-    else if (e.eventType === 'email.opened') p.opened = true;
+    else if (e.eventType === 'email.opened') {
+      const scan = scans.has(e);
+      p.opens.push({ at: e.occurredAt, scan });
+      if (!scan) p.opened = true;
+    }
     else if (e.eventType === 'email.complained') complained.add(e.recipientEmail);
     else if (e.eventType === 'email.clicked' && !isUnsubscribeUrl(e.clickedUrl)) {
       if (suspicious.has(e)) { p.scanner = true; continue; }
@@ -279,6 +318,7 @@ export function summarize(events: EventRow[]): CampaignStats {
     }
   }
   const all = [...people.values()];
+  for (const p of all) p.opens.sort((a, b) => +a.at - +b.at);
   // A click proves delivery even if the delivered event never arrived.
   const delivered = all.filter((p) => p.delivered || p.clicks > 0).length;
   const clicked = all.filter((p) => p.clicks > 0).length;
@@ -290,6 +330,7 @@ export function summarize(events: EventRow[]): CampaignStats {
     clicked,
     clickRate: delivered ? Math.round((clicked / delivered) * 100) : 0,
     scannerClicks: suspicious.size,
+    scanOnlyOpens: all.filter((p) => p.opens.length > 0 && !p.opened).length,
     links: [...links.entries()]
       .map(([url, l]) => ({ url, people: l.people.size, clicks: l.clicks }))
       .sort((a, b) => b.people - a.people || b.clicks - a.clicks),

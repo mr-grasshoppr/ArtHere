@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fillTemplate, htmlToText, maskEmail, mergeAudience, normalizeUrl, readContacts, summarize, type EventRow, allowance } from './newsletter';
+import { fillTemplate, htmlToText, maskEmail, mergeAudience, normalizeUrl, readContacts, summarize, type EventRow, allowance, elapsed } from './newsletter';
 
 const at = (s: number) => new Date(Date.UTC(2026, 11, 23, 18, 0, s));
 const ev = (eventType: string, recipientEmail: string, s: number, clickedUrl: string | null = null): EventRow =>
@@ -85,6 +85,25 @@ describe('summarize', () => {
     expect(s.scannerClicks).toBe(5);
     expect(s.people.get('a')?.scanner).toBe(true);
   });
+});
+
+it('tells a security scan from a person opening it', () => {
+  const burst = (who: string) => [1, 2, 3, 4].map((n) => ev('clicked', who, 30, `https://x.org/${n}`));
+  const s = summarize([
+    ev('delivered', 'scan', 0), ev('opened', 'scan', 8), ...burst('scan'),
+    ev('delivered', 'both', 0), ev('opened', 'both', 1600), ev('opened', 'both', 15), ...burst('both'),
+    ev('delivered', 'instant', 0), ev('opened', 'instant', 1),
+    ev('delivered', 'quick', 0), ev('opened', 'quick', 16),
+  ]);
+  expect(s).toMatchObject({ opened: 2, scanOnlyOpens: 2 });
+  expect(s.people.get('both')).toMatchObject({ opened: true, opens: [{ at: at(15), scan: true }, { at: at(1600), scan: false }] });
+  expect(s.people.get('quick')?.opened).toBe(true);
+});
+
+it('elapsed reads like a person would say it', () => {
+  const after = (s: number) => elapsed(at(0), at(s));
+  expect([after(-1), after(59), after(1645), after(7200), after(11100), after(86400), after(200000)])
+    .toEqual(['under 1 min', 'under 1 min', '27 min', '2 hr', '3 hr 5 min', '1 day', '2 days']);
 });
 
 it('maskEmail shows just enough to recognize your own address', () => {
