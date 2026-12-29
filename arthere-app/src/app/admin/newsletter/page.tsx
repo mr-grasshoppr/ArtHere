@@ -5,6 +5,7 @@ import { SOURCE_LABEL, summarize, type AudienceSource } from '@/lib/newsletter';
 import { loadAudience } from '@/lib/newsletter-server';
 import { summarizeVisits } from '@/lib/newsletter-visit';
 import { ListTools } from './ListTools';
+import { OffTheList } from './OffTheList';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,8 +42,13 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
   const [audience, campaigns, suppressed] = await Promise.all([
     loadAudience(),
     prisma.newsletterCampaign.findMany({ orderBy: { createdAt: 'desc' } }),
-    prisma.emailSuppression.count(),
+    prisma.emailSuppression.findMany({ orderBy: { createdAt: 'desc' } }),
   ]);
+  const named = await prisma.newsletterRecipient.findMany({
+    where: { email: { in: suppressed.map((x) => x.email) }, name: { not: null } },
+    select: { email: true, name: true },
+  });
+  const nameOf = new Map(named.map((r) => [r.email, r.name]));
   const campaign = campaigns.find((x) => x.slug === c) ?? campaigns[0];
   const bySource = new Map<string, number>();
   for (const a of audience) for (const s of a.sources) bySource.set(s, (bySource.get(s) ?? 0) + 1);
@@ -63,9 +69,12 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
           {[...bySource.entries()].map(([s, n]) => (
             <li key={s}><span className="font-semibold">{n}</span> <span className="text-[#666]">{SOURCE_LABEL[s as AudienceSource]}</span></li>
           ))}
-          <li><span className="font-semibold">{suppressed}</span> <span className="text-[#666]">Unsubscribed or bounced (not emailed)</span></li>
+          <li><span className="font-semibold">{suppressed.length}</span> <span className="text-[#666]">Unsubscribed or bounced (not emailed)</span></li>
         </ul>
         <ListTools />
+      </Card>
+      <Card title={`Off the list: ${suppressed.length} ${suppressed.length === 1 ? 'person' : 'people'}`} note="Skipped in every send. Anyone who signs up again after unsubscribing comes off this list.">
+        <OffTheList rows={suppressed.map((x) => ({ ...x, name: nameOf.get(x.email) }))} />
       </Card>
     </div>
   );
