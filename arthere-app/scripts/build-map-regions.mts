@@ -82,7 +82,8 @@ const MIN_HOLE_AREA = 0.0000001;
 const QUADRANTS: Record<string, { name: string; aliases: string[] }> = {
   N: { name: 'North Portland', aliases: ['N Portland', 'North', 'NoPo'] },
   NE: { name: 'Northeast Portland', aliases: ['NE Portland', 'Northeast', 'NE'] },
-  NW: { name: 'Northwest Portland', aliases: ['NW Portland', 'Northwest', 'NW'] },
+  // The industrial district has no polygon of its own, so it counts toward NW.
+  NW: { name: 'Northwest Portland', aliases: ['NW Portland', 'Northwest', 'NW', 'NW Industrial', 'Northwest Industrial'] },
   SW: { name: 'Southwest Portland', aliases: ['SW Portland', 'Southwest', 'SW', 'South Portland', 'S Portland'] },
   SE: { name: 'Southeast Portland', aliases: ['SE Portland', 'Southeast', 'SE'] },
 };
@@ -99,7 +100,7 @@ const ALIASES: Record<string, string[]> = {
   Multnomah: ['Multnomah Village'],
   'Sylvan-Highlands': ['Sylvan Heights', 'Sylvan'],
   'Portland Downtown': ['West End', 'Downtown', 'Downtown Portland'],
-  Concordia: ['Alberta Arts District', 'Alberta'],
+  Concordia: ['Alberta Arts', 'Alberta Arts District', 'Alberta'],
   Sunnyside: ['Hawthorne'],
   'Old Town': ['Old Town Chinatown', 'Chinatown'],
   'Pearl District': ['Pearl', 'The Pearl'],
