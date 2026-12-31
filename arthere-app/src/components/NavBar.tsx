@@ -25,6 +25,11 @@ export async function NavBar({ activeCitySlug, theme, cityNav }: Props) {
       state: c.state,
       displayName: c.displayName,
     }));
+  // Boulder has a pre-launch page (app/cities/boulder) but no City row yet;
+  // once it has one, the row takes over.
+  if (!cities.some(c => c.slug === 'boulder')) {
+    cities.push({ slug: 'boulder', name: 'Boulder', state: 'CO', displayName: 'Boulder, CO' });
+  }
 
   return <NavBarClient cities={cities} activeCitySlug={activeCitySlug} theme={theme} cityNav={cityNav} />;
 }
