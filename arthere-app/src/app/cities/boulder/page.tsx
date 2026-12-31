@@ -15,7 +15,7 @@ export const revalidate = 30;
 
 export const metadata: Metadata = {
   title: 'Boulder, CO | Art Here',
-  description: 'Boulder Art Here will launch when we have 10+ featured artists. Join now.',
+  description: 'Art Here Boulder will launch when we have 10+ featured artists. Join now.',
   robots: { index: false, follow: false },
 };
 
@@ -26,7 +26,7 @@ export default function BoulderPage() {
 
       <main className="lg:min-h-[124px] fixed inset-x-0 bottom-0 z-[95] bg-[#0a0a0a] px-5 sm:px-8 py-5 sm:py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-10">
         <h1 className="font-display tracking-[0.02em] leading-[1.02] text-[1.75rem] sm:text-[2.3rem] text-balance">
-          Boulder Art Here will launch when we have 10+ featured artists!
+          Art Here Boulder will launch when we have 10+ featured artists!
         </h1>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 flex-shrink-0">
           <Link
