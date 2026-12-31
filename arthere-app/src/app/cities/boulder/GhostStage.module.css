@@ -107,8 +107,8 @@
 /* Solid at the message bar, clear at the top of the wall */
 .fade {
   position: absolute;
-  inset: 0 0 calc(var(--bar) - 2px);
-  background: linear-gradient(to top, var(--ground), transparent);
+  inset: 0;
+  background: linear-gradient(to top, var(--ground) var(--bar), transparent);
 }
 
 /* The logo's 2x2 cell, left open among the tiles */
