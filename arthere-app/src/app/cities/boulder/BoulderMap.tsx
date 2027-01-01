@@ -17,9 +17,10 @@ const regions = boulderRegions as unknown as {
 
 // Boulder's own districts; the towns around it run off the edges.
 const FRAME: [number, number, number, number] = [-105.301, 39.964, -105.16, 40.094];
-// Boulder is far smaller than Portland, so its streets show from further out.
-const STREETS_ZOOM = 9;
 const LABELS: [number, number] = [9.5, 14];
+// As on Portland's overview, only highways show. Boulder is far smaller, so its
+// districts fill the screen closer in; streets wait until their labels go.
+const STREETS_ZOOM = LABELS[1];
 
 /**
  * The map tab for Boulder before launch, modelled on GeoMap: the same basemap
