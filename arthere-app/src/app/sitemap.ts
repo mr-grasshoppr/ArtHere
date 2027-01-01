@@ -27,6 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/survey`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE_URL}/faq`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${BASE_URL}/contact`, changeFrequency: 'yearly', priority: 0.5 },
+    // Pre-launch page, no City row yet (see cities/boulder/page.tsx).
+    { url: `${BASE_URL}/cities/boulder`, changeFrequency: 'weekly', priority: 0.7 },
     ...publicCities.flatMap(c => [
       { url: `${BASE_URL}/cities/${c.slug}`, changeFrequency: 'weekly' as const, priority: 0.9 },
       { url: `${BASE_URL}/cities/${c.slug}/artists`, changeFrequency: 'weekly' as const, priority: 0.8 },

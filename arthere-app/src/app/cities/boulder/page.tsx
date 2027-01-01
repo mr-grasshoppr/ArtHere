@@ -16,7 +16,7 @@ export const revalidate = 30;
 export const metadata: Metadata = {
   title: 'Boulder, CO | Art Here',
   description: 'Art Here Boulder will launch when we have 10+ featured artists. Join now.',
-  robots: { index: false, follow: false },
+  alternates: { canonical: '/cities/boulder' },
 };
 
 export default function BoulderPage() {
